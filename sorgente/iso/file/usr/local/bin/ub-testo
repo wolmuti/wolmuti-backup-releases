@@ -1,3 +1,3 @@
 #!/bin/sh
-# ub-testo "italiano" "inglese"
-case "$LANG" in it*) echo "$1";; *) echo "$2";; esac
+# ub-testo "italiano" "inglese" "francese" "portoghese" "spagnolo"
+case "$LANG" in it*) echo "$1";; fr*) echo "$3";; pt*) echo "$4";; es*) echo "$5";; *) echo "$2";; esac

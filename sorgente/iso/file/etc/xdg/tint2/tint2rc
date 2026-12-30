@@ -1,12 +1,12 @@
 rounded = 0
 border_width = 0
-background_color = #0b1f3a 100
-border_color = #0b1f3a 0
+background_color = #0f2a43 100
+border_color = #0f2a43 0
 
 rounded = 4
 border_width = 0
-background_color = #1f6fc4 100
-border_color = #1f6fc4 0
+background_color = #1c74bd 100
+border_color = #1c74bd 0
 
 panel_items = LTSC
 panel_size = 100% 40

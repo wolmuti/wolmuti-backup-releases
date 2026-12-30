@@ -1,18 +1,19 @@
-# Universal Backup by wolmuti (BETA)
+# Wolmuti Backup (BETA)
 
-Backup per Windows, macOS e Linux: completo, incrementale, differenziale; ripristino di singoli file, anche dalle immagini dei dischi; servizio sempre attivo; cifratura; pianificazione; notifiche email; kit di emergenza. In italiano e inglese, in versione installer e portatile.
+Backup per Windows, macOS e Linux (Intel/AMD e ARM64): completo, incrementale, differenziale; ripristino di singoli file, anche dalle immagini dei dischi; clonazione; servizio sempre attivo; cifratura; pianificazione; notifiche email; kit di emergenza e ISO avviabile. In italiano, inglese, francese, portoghese e spagnolo, da installare o portatile. Fino alla 0.1.0-beta.4 si chiamava Universal Backup: i nomi interni sono rimasti quelli, per non perdere dati e aggiornamenti.
 
 ## Struttura
-- `src/` interfaccia (React). Tutti i testi visibili in `t("italiano", "inglese")`.
+- `src/` interfaccia (React). `lingue/` tutti i testi: interfaccia, motore e novità, un file per lingua.
 - `src-tauri/motore/` motore di backup senza interfaccia, con le prove in `tests/`.
 - `src-tauri/src/` finestra, comandi, email, pianificatore, aggiornamenti, servizi wolmuti.com, kit di emergenza.
-- `legal/` condizioni della beta (IT/EN). Se cambiano, aumentare `VERSIONE_CONDIZIONI` in `dati.rs`.
-- `iso/` immagine ISO avviabile per il disaster recovery.
-- `docs/` formato degli archivi, collegamento alla console, manuali.
+- `legal/` condizioni della beta in cinque lingue. Se cambiano, aumentare `VERSIONE_CONDIZIONI` in `dati.rs` e rifare il file unico con `unisci.py`.
+- `iso/` immagine ISO avviabile per ripartire da zero.
+- `docs/` formato degli archivi, collegamento alla console, manuale (`manuale/genera.mjs` fa schermate e PDF).
+- `prove/` prove sui sistemi veri. `strumenti/componenti.mjs` elenco dei componenti di altri autori.
 
 ## Licenza
-Il codice è pubblico per trasparenza e per compilare le versioni, ma non è open source: valgono le condizioni in `legal/LICENZA-LICENSE.txt`.
-The source is public for transparency and to build the releases, but it is not open source: the terms in `legal/LICENZA-LICENSE.txt` apply.
+Il codice è pubblico per trasparenza e per compilare le versioni, ma non è open source: valgono le condizioni in `legal/`.
+The source is public for transparency and to build the releases, but it is not open source: the terms in `legal/` apply.
 
 ## Comandi
 ```bash
@@ -21,8 +22,11 @@ npm run dev                         # interfaccia nel browser con dati di esempi
 npx tauri dev                       # programma completo
 (cd src-tauri && cargo test --workspace)
 npx tauri build                     # pacchetti per il sistema in uso
-npx tauri build --target x86_64-pc-windows-gnu --bundles nsis   # Windows da Linux (mingw-w64, nsis)
+npm test                            # lingue, novità, manuale e condizioni complete
+node strumenti/componenti.mjs       # rifà l'elenco dei componenti
 ```
+I pacchetti di tutti i sistemi li compila e li prova il workflow «Pacchetti» a ogni push; restano 30 giorni tra gli Artifacts. «Controllo di sicurezza settimanale» cerca ogni lunedì problemi noti nei componenti.
+
 Per firmare gli aggiornamenti servono `TAURI_SIGNING_PRIVATE_KEY` e `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` (vuota). La chiave privata non va mai nel repository.
 
 ## ISO di disaster recovery
@@ -43,7 +47,7 @@ Parte con BIOS, UEFI e Secure Boot (shim e GRUB firmati da Canonical).
 È lo stesso programma: si riconosce dalla parola «portable» nel nome del file (o da un file `portatile.txt` accanto) e tiene i dati nella cartella `Universal Backup - dati` vicino a sé.
 
 ## Pubblicazione su wolmuti.com
-Nella configurazione del modulo «Software wolmuti» va aggiunta la voce `universal-backup` (versione, pagina, file) e, per l'aggiornamento interno, `aggiornamento` con file e firma (`.sig`) per `windows-x86_64`, `windows-portable-x86_64` (il solo `.exe` portatile), `linux-x86_64` (AppImage), `darwin-x86_64` e `darwin-aarch64`. Finché la voce manca il programma non trova aggiornamenti; feedback e statistiche funzionano già.
+Da Bacheca, Software wolmuti, Impostazioni si sostituisce la voce `universal-backup` (versione, pagina, file) con quella preparata da `strumenti/voce-sito.mjs`. In `aggiornamento` ci sono file e firma (`.sig`) per `windows-x86_64`, `windows-aarch64`, `windows-portable-x86_64` e `windows-portable-aarch64` (il solo `.exe` portatile), `linux-x86_64` e `linux-aarch64` (AppImage), `darwin-x86_64` e `darwin-aarch64`.
 
 ## Clonazione dei dischi
 Il motore (`motore/src/clone.rs`) copia fino all'ultima partizione, sposta la seconda tabella GPT in fondo al nuovo disco e rilegge tutto. `motore/src/contenuto/avvio.rs` poi lo prepara scrivendo pochi byte sul posto, senza montarlo: identificativi nuovi nella tabella, nel BCD e in `MountedDevices`; `BootDriverFlags` 0x14 per l'avvio di Windows da USB; `BOOTX64.EFI` se manca; sospensione azzerata; stesse correzioni nei registri delle transazioni (`SYSTEM.LOG1/2`). Con Linux, BitLocker o formati sconosciuti gli identificativi non cambiano.

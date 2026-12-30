@@ -1,19 +1,26 @@
-Universal Backup salva copie dei tuoi file su un disco esterno, un NAS o una cartella di rete, e ti permette di recuperarli: un singolo documento o tutto. Funziona su Windows, macOS e Linux, in italiano e in inglese.
+Wolmuti Backup salva copie dei tuoi file su un disco esterno, un NAS o una cartella di rete, e ti permette di recuperarli: un singolo documento o tutto. Funziona su Windows, macOS e Linux, in italiano, inglese, francese, portoghese e spagnolo.
 > Questa è una versione **BETA gratuita**: può contenere errori. Finché è in beta tieni sempre anche un'altra copia dei tuoi dati, fatta con un altro strumento.
 ## 1. Installare o usare senza installare
 ### Versione da installare
-- **Windows 10 e 11**: apri il file `x64-setup.exe`. Se compare «Windows ha protetto il PC», premi Ulteriori informazioni, poi Esegui comunque: il programma non è ancora firmato digitalmente.
-- **Linux**: `sudo apt install ./nome-del-file.deb` su Ubuntu, Debian e Mint; `sudo dnf install ./nome-del-file.rpm` su Fedora.
-- **macOS 11 o successivo**, Apple Silicon e Intel: apri il file `.dmg` e trascina Universal Backup su Applicazioni, poi aprilo da lì.
+- **Windows 10 e 11**: apri il file `x64_setup.exe` se il processore è Intel o AMD, `arm64_setup.exe` se è ARM. Lo trovi scritto in Impostazioni di Windows, Sistema, Informazioni. Se compare «Windows ha protetto il PC», premi Ulteriori informazioni, poi Esegui comunque: il programma non è ancora firmato digitalmente.
+- **Linux**: `sudo apt install ./nome-del-file.deb` su Ubuntu, Debian e Mint; `sudo dnf install ./nome-del-file.rpm` su Fedora. I file sono `x64` per Intel e AMD, `arm64` per ARM.
+- **macOS 11 o successivo**, Apple Silicon e Intel: apri il file `.dmg` e trascina Wolmuti Backup su Applicazioni, poi aprilo da lì.
 Al primo avvio macOS può bloccare il programma, perché non è ancora firmato digitalmente. Prova ad aprirlo una volta, poi vai in Impostazioni di Sistema, Privacy e sicurezza, scorri in basso e premi **Apri comunque**. Serve solo la prima volta.
 ### Versione portatile
 Non si installa e tiene i suoi dati nella cartella `Universal Backup - dati`, accanto al programma. È comoda su una chiavetta.
-- **Windows**: estrai lo zip in una cartella e apri `Universal Backup portable.exe`. Lascia insieme tutti i file della cartella.
+- **Windows**: estrai lo zip in una cartella e apri `Wolmuti Backup portable.exe`. Lascia insieme tutti i file della cartella.
 - **Linux**: rendi eseguibile il file AppImage (Proprietà, Permessi) e aprilo.
+### Se avevi Universal Backup
+Fino alla versione 0.1.0-beta.4 il programma si chiamava Universal Backup. Impostazioni, password e backup restano dove sono e i backup pianificati continuano.
+- **Windows e Linux**: installa questa versione, il programma con il vecchio nome viene tolto da solo.
+- **macOS**: dopo aver copiato Wolmuti Backup in Applicazioni, chiudi il vecchio Universal Backup e spostalo nel Cestino.
+- **Versione portatile**: chiudi il programma e metti il file nuovo nella stessa cartella di quello vecchio.
 ### Permesso per leggere tutti i file (Mac)
-macOS protegge alcune cartelle, come Posta, Messaggi e Safari. Per salvarle apri Impostazioni di Sistema, Privacy e sicurezza, **Accesso completo al disco** e attiva Universal Backup; se non è nell'elenco aggiungilo con il pulsante +. In Impostazioni, nel programma, c'è il pulsante per arrivarci. Senza questo permesso il backup salta quelle cartelle e le elenca negli avvisi. Dopo un aggiornamento del programma può servire togliere e rimettere il permesso.
+macOS protegge alcune cartelle, come Posta, Messaggi e Safari. Per salvarle apri Impostazioni di Sistema, Privacy e sicurezza, **Accesso completo al disco** e attiva Wolmuti Backup; se non è nell'elenco aggiungilo con il pulsante +. In Impostazioni, nel programma, c'è il pulsante per arrivarci. Senza questo permesso il backup salta quelle cartelle e le elenca negli avvisi. Dopo un aggiornamento del programma può servire togliere e rimettere il permesso.
 ### Primo avvio
-Leggi e accetta le condizioni della beta. Puoi cambiare lingua con i pulsanti IT ed EN.
+Il programma parte nella lingua del computer, se è una delle cinque disponibili, altrimenti in inglese. Puoi cambiarla lì o in Impostazioni. Leggi e accetta le condizioni della beta: se cambiano, il programma te le mostra di nuovo.
+### Tema chiaro e scuro
+In **Impostazioni**, **Aspetto**, scegli il tema chiaro, quello scuro o quello del computer.
 ## 2. Creare un backup
 Premi **Nuovo backup** e compila tre parti: cosa salvare, dove e come, quando.
 ![Creazione di un backup](lavori/nuovo 1000x1210)
@@ -39,7 +46,7 @@ Scegli un disco diverso da quello del computer. Meglio ancora due backup: uno su
 Il primo backup è sempre completo. Con «Rifai un completo ogni» decidi dopo quanti backup rifarlo; con «Completi da tenere» quanti conservarne. I più vecchi vengono eliminati insieme ai backup che dipendono da loro.
 ### Backup criptati
 Con **Cripta il backup con una password** i dati, i nomi dei file e l'indice vengono cifrati (AES-256) prima di essere scritti. Si sceglie alla creazione del backup.
-> Senza la password nessuno può recuperare i dati, nemmeno wolmuti. Annotala fuori dal computer.
+> Senza la password nessuno può recuperare i dati, nemmeno Wolmuti. Annotala fuori dal computer.
 ### Backup immutabili
 Con **Backup immutabili** ogni copia non si può modificare né eliminare per i giorni che scegli: il programma non la tocca e chiede al sistema operativo di bloccarne i file. È una difesa in più contro errori e virus. Un amministratore del computer può comunque togliere il blocco, e alcuni dischi (per esempio FAT32 ed exFAT) non lo supportano: tieni anche una copia su un disco scollegato.
 ### Quando
@@ -55,26 +62,27 @@ Lo stato del servizio è in **Impostazioni**, dove puoi anche disattivarlo.
 ### Chiudere la finestra
 Con la X la finestra si chiude ma il programma resta attivo. Su Windows trovi la sua icona vicino all'ora, in basso a destra (se non la vedi premi la freccetta ^); su Mac nella barra dei menu; su Linux nel pannello, se il tuo ambiente mostra le icone. Con un clic si riapre la finestra; con il tasto destro puoi eseguire un backup o uscire. Se preferisci che la X chiuda davvero il programma, cambialo in Impostazioni.
 ## 3. Controllare i backup
-![La Panoramica](- 1000x700 x=1)
-La **Panoramica** dice subito se va tutto bene. Le barrette mostrano gli ultimi backup: azzurro riuscito, giallo con avvisi, rosso non riuscito. In **Cronologia** trovi il dettaglio di ogni operazione.
+![La pagina Inizio](- 1000x700)
+**Inizio** dice subito se va tutto bene. Le barrette mostrano gli ultimi backup: verde riuscito, giallo con avvisi, rosso non riuscito. In **Registro** trovi il dettaglio di ogni operazione.
 Se più della metà dei file cambia tutta insieme il programma ti avvisa: potrebbe essere un virus che cifra i file. In quel caso per 30 giorni non elimina i backup vecchi.
 ## 4. Ripristinare i file
-![Ripristino di singoli file](ripristino?archivio=E:%5CBackup%5CPC%5CDocumenti 1050x720)
+![Ripristino di singoli file](ripristino?archivio=E:%5CBackup%5C{PC}%5C{DOC} 1050x720)
 1. Apri **Ripristino** e scegli il backup, oppure premi **Apri da disco** per un backup fatto su un altro computer.
 2. A sinistra scegli la data.
 3. Entra nelle cartelle o cerca un file per nome, poi spunta ciò che ti serve. Se non spunti nulla ripristini tutto.
 4. Scegli se rimettere i file al loro posto o in un'altra cartella, e cosa fare se esistono già. «Tieni entrambi» è la scelta più sicura.
 5. Premi **Ripristina**.
 ### Un file da un backup di dischi
-![Un file da un backup dell'intero computer](ripristino?archivio=E:%5CBackup%5CPC%5CComputer 1050x900 fermo=1&dentro=1)
+![Un file da un backup dell'intero computer](ripristino?archivio=E:%5CBackup%5CPC%5CComputer 1050x900 dentro=1)
 1. In **Ripristino** scegli il backup di «Intero computer» o di dischi, e la data.
 2. Fai clic sul nome del disco, poi sulla partizione, e apri le cartelle come faresti sul computer. Su Windows i tuoi file sono di solito in Users, nella cartella con il tuo nome. Puoi anche cercare un file per nome: la ricerca parte dalla cartella aperta.
 3. Spunta file e cartelle, premi **Ripristina** e scegli dove metterli.
 Funziona con i dischi di Windows (NTFS), Linux (ext4), chiavette e dischi esterni (FAT ed exFAT), e da qualsiasi computer. Non si possono sfogliare le partizioni cifrate (BitLocker, LUKS) e altri formati: quelle si ripristinano per intero. Restano esclusi i pochi file che Windows cifra o compatta a modo suo, come alcuni file di sistema: il programma li elenca negli avvisi.
 ### Controllare un backup
 **Verifica che sia integro** rilegge tutto il backup e controlla che non sia rovinato.
-## 5. Disaster recovery
-![Disaster recovery](disaster 1000x1000)
+## 5. Emergenza: ripartire da zero
+Quando un computer si rompe, viene rubato o colpito da un virus, la pagina **Emergenza** ha ciò che serve per ripartire.
+![Emergenza](disaster 1000x1000)
 ### Kit di emergenza
 Crea una cartella con il programma pronto all'uso, la scheda del computer (dischi, rete, programmi installati) e le istruzioni. Mettila su una chiavetta e tienila lontano dal computer. La password del backup non è nel kit: conservala a parte.
 ### Copia dell'intero computer
@@ -82,16 +90,16 @@ Premi **Crea backup dell'intero computer**: è un backup come gli altri, quindi 
 Su Windows trovi anche, in alternativa, l'immagine creata con lo strumento di Windows. Si ripristina dal suo ambiente di ripristino: Risoluzione dei problemi, Ripristino immagine del sistema.
 Su **Mac** il sistema si reinstalla da macOS Recovery: tieni premuto il tasto di accensione, oppure Comando-R sui Mac Intel. Poi apri il kit di emergenza e ripristina i tuoi file.
 ### ISO avviabile
-È un sistema completo con Universal Backup, che funziona anche se il computer non parte più. Serve un PC Intel o AMD a 64 bit.
+È un sistema completo con Wolmuti Backup, che funziona anche se il computer non parte più. Serve un PC Intel o AMD a 64 bit.
 1. Scrivi il file ISO su una chiavetta da almeno 2 GB con Rufus o balenaEtcher. Il contenuto della chiavetta viene cancellato.
-2. Accendi il computer e scegli la chiavetta dal menu di avvio (di solito F12, F11, F9 o Esc).
+2. Accendi il computer e scegli la chiavetta dal menu di avvio (di solito F12, F11, F9 o Esc), poi la lingua.
 3. Collega il disco dei backup: nelle finestre di scelta lo trovi a sinistra, in «Dischi». Per un NAS usa il pulsante «Cartella di rete» nella barra in basso.
 4. **Per salvare tutto il computer**: nuovo backup, «Intero computer».
 5. **Per ripristinarlo**: Ripristino, Apri da disco, scegli la data, spunta il disco o la partizione da ripristinare e premi **Cancella e scrivi qui** accanto alla destinazione. Con più dischi ripeti per ognuno. La destinazione deve essere grande almeno quanto l'originale.
 > Scrivere un'immagine su un disco ne cancella tutto il contenuto. Controlla bene quale disco scegli.
 ## 6. Clonare un disco
 Con **Clona disco** copi un disco intero su un altro, anche tra due dischi USB, senza passare da un backup. Serve ad avere un disco di riserva pronto da avviare, o a passare a un disco nuovo. Su Mac non è disponibile.
-![Clonazione di un disco](clona 1000x1310 fermo=1&clona=1)
+![Clonazione di un disco](clona 1000x1150 clona=1)
 1. Collega il disco su cui creare la copia. Su Windows apri il programma come amministratore: puoi clonare anche il disco di Windows mentre lo usi. Per il disco del sistema di un PC Linux avvia il computer dalla ISO.
 2. Scegli il disco da copiare e quello su cui creare la copia. Il secondo può essere più piccolo, se le partizioni ci stanno; se è più grande lo spazio in più resta libero e lo assegni poi con Gestione disco.
 3. Indica come userai la copia: collegata a una porta USB, oppure montata dentro il computer al posto del disco attuale.
@@ -104,11 +112,20 @@ Accendi il computer premendo il tasto del menu di avvio (spesso F12, F11, F9 o E
 - **BitLocker**: clona dal programma aperto in Windows; la copia non sarà cifrata, puoi riattivare BitLocker dopo. Clonando dalla ISO il disco resta cifrato e può non partire da USB.
 Windows e alcuni programmi possono chiedere di nuovo l'attivazione, soprattutto su un altro computer.
 ## 7. Notifiche email
-![Impostazioni del server di posta](notifiche 1000x620)
+![Impostazioni del server di posta](impostazioni 1000x620 vai=notifiche)
 Scrivi i dati del server SMTP della tua casella e premi **Invia email di prova**: li salva e invia un messaggio. I valori più comuni sono porta 587 con STARTTLS oppure 465 con SSL/TLS. Con Gmail e Outlook serve una «password per le app», creata nelle impostazioni di sicurezza dell'account.
+Le password che scrivi nel programma vengono salvate cifrate.
 Per ogni backup scegli se ricevere sempre l'email, solo in caso di problemi o mai.
 ## 8. Aggiornamenti
-Il programma controlla se c'è una nuova versione e te lo segnala in alto. Premi **Aggiorna ora**: scarica il pacchetto, ne controlla la firma, lo installa e si riavvia. Con i pacchetti .deb e .rpm si apre la pagina di download. Puoi controllare anche da Impostazioni.
+Il programma controlla se c'è una nuova versione e te lo segnala in alto. Premi **Aggiorna ora**: scarica il pacchetto, ne controlla la firma, lo installa e si riavvia. Con i pacchetti .deb e .rpm si apre la pagina di download. Puoi controllare anche da Impostazioni, dove trovi **Che cosa c'è di nuovo**. L'aggiornamento non è obbligatorio e conserva impostazioni e backup. Le versioni precedenti restano scaricabili dal sito.
+### Disinstallare
+- **Windows**: Impostazioni di Windows, App, App installate, Wolmuti Backup. Ti viene chiesto se cancellare anche i dati del programma.
+- **macOS e Linux**: nel programma apri Impostazioni, **Disinstallare**, e premi **Prepara la disinstallazione**: spegne il servizio e, se vuoi, cancella impostazioni e password. Poi sposta il programma nel Cestino, oppure usa `sudo apt remove wolmuti-backup` o `sudo dnf remove wolmuti-backup`.
+- **Versione portatile**: chiudi il programma e cancella la sua cartella.
+I backup già fatti restano dove sono.
 ## 9. Privacy e assistenza
-I tuoi file non vengono mai inviati a wolmuti. A ogni installazione o aggiornamento parte un messaggio anonimo (versione, sistema, lingua, paese impostato), che puoi disattivare in Impostazioni.
-Per problemi, opinioni o idee usa **Assistenza e feedback** nel programma, oppure scrivi a support@wolmuti.com. Sito: wolmuti.com.
+I tuoi file non vengono mai inviati a Wolmuti. A ogni installazione o aggiornamento parte un messaggio anonimo (versione, sistema, lingua, paese impostato), che puoi disattivare in Impostazioni.
+Per problemi, opinioni o idee usa **Assistenza** nel programma, oppure scrivi a support@wolmuti.com. Prima di inviare puoi premere **Vedi che cosa invio**; il registro degli errori parte solo se spunti la casella. Per un problema di sicurezza metti «Sicurezza» nell'oggetto. In **Guida e video** trovi questo manuale, anche senza internet. Sito: wolmuti.com.
+### Marchi e componenti
+I nomi di altri prodotti sono citati solo per indicare la compatibilità e appartengono ai rispettivi titolari. Wolmuti non è collegata a loro né approvata da loro.
+Il programma usa componenti di altri autori: l'elenco con le licenze è in **Assistenza**, **Informazioni**.

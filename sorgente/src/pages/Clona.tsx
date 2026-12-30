@@ -24,7 +24,7 @@ export default function Clona() {
   }, [mac]);
   useEffect(cerca, [cerca]);
 
-  // Alla fine l'esito si mostra qui, senza doverlo cercare nella Cronologia.
+  // Alla fine l'esito si mostra qui, senza doverlo cercare nel Registro.
   const finita = useCallback(() => {
     cerca();
     api.cronologia().then((c) => {

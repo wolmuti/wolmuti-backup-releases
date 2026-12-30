@@ -1,4 +1,4 @@
 #!/bin/sh
-if [ -e /root/universal-backup/progresso.json ]; then zenity --question --text "$(ub-testo "C'è un'operazione in corso. Spegnere comunque?" "An operation is running. Shut down anyway?")" || exit 0; fi
-zenity --question --title "$(ub-testo Spegni "Shut down")" --text "$(ub-testo "Cosa vuoi fare?" "What do you want to do?")" --ok-label "$(ub-testo Spegni "Shut down")" --cancel-label "$(ub-testo Annulla Cancel)" --extra-button "$(ub-testo Riavvia Restart)" > /tmp/scelta
+if [ -e /root/universal-backup/progresso.json ]; then zenity --question --text "$(ub-testo "C'è un'operazione in corso. Spegnere comunque?" "An operation is running. Shut down anyway?" "Une opération est en cours. Éteindre quand même ?" "Há uma operação em curso. Desligar mesmo assim?" "Hay una operación en curso. ¿Apagar de todos modos?")" || exit 0; fi
+zenity --question --title "$(ub-testo Spegni "Shut down" Éteindre Desligar Apagar)" --text "$(ub-testo "Cosa vuoi fare?" "What do you want to do?" "Que voulez-vous faire ?" "O que quer fazer?" "¿Qué quieres hacer?")" --ok-label "$(ub-testo Spegni "Shut down" Éteindre Desligar Apagar)" --cancel-label "$(ub-testo Annulla Cancel Annuler Cancelar Cancelar)" --extra-button "$(ub-testo Riavvia Restart Redémarrer Reiniciar Reiniciar)" > /tmp/scelta
 c=$?; if [ $c = 0 ]; then poweroff; elif [ -s /tmp/scelta ]; then reboot; fi
