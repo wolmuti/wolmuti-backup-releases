@@ -21,8 +21,8 @@ export function InCorso({ onFine }: { onFine?: () => void }) {
   if (!p?.attivo) return null;
   const pc = p.byte_totali ? Math.min(100, Math.round((p.byte / p.byte_totali) * 100)) : 0;
   const fasi: Record<string, string> = {
-    analisi: t("Cerco i file cambiati", "Looking for changed files"), copia: t("Copio i dati", "Copying data"),
-    verifica: t("Verifico le copie", "Verifying copies"), ripristino: t("Ripristino i dati", "Restoring data"), avvio: t("Preparo l'avvio", "Preparing the startup"), pulizia: t("Elimino i backup scaduti", "Removing expired backups"),
+    analisi: t("incorso.cerco_i_file_cambiati"), copia: t("incorso.copio_i_dati"),
+    verifica: t("incorso.verifico_le_copie"), ripristino: t("incorso.ripristino_i_dati"), avvio: t("incorso.preparo_l_avvio"), pulizia: t("incorso.elimino_i_backup_scaduti"),
   };
   return (
     <div className="panel running">
@@ -30,7 +30,7 @@ export function InCorso({ onFine }: { onFine?: () => void }) {
         <strong>{p.nome}</strong><span className="muted">{fasi[p.fase] ?? p.fase}</span>
         <span className="spacer" />
         {p.byte_totali > 0 && <strong>{pc}%</strong>}
-        <button onClick={() => api.annulla()}>{t("Interrompi", "Stop")}</button>
+        <button onClick={() => api.annulla()}>{t("incorso.interrompi")}</button>
       </div>
       <div className="progress" role="progressbar" aria-valuenow={pc}><div style={{ width: `${pc}%` }} /></div>
       <div className="small muted path">

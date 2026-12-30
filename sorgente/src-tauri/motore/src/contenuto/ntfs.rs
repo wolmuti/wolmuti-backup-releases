@@ -85,7 +85,7 @@ impl Volume {
 
     fn aggiungi(f: &mut Finestra, a: &NtfsAttribute, dati: &mut Option<Dati>) -> Esito<()> {
         if a.flags().contains(NtfsAttributeFlags::ENCRYPTED) {
-            return Err(tr("è cifrato da Windows (EFS)", "it is encrypted by Windows (EFS)"));
+            return Err(tr("ntfs.e_cifrato_da_windows_efs"));
         }
         match a.value(f).map_err(testo)? {
             NtfsAttributeValue::Resident(r) => *dati = Some(Dati::Dentro(r.data().to_vec())),
@@ -156,16 +156,16 @@ impl Volume {
     pub fn leggi(&mut self, record: u64, scrivi: Scrivi) -> Esito<()> {
         let tipo = self.contrassegno(record)?;
         match tipo {
-            Some(COLLEGAMENTO | GIUNZIONE) => return Err(tr("è un collegamento", "it is a link")),
-            Some(COMPATTO) => return Err(tr("è un file di sistema compattato da Windows: si recupera ripristinando il disco intero", "it is a system file compacted by Windows: restore the whole disk to recover it")),
-            Some(DEDUPLICATO) => return Err(tr("è deduplicato da Windows Server: si recupera ripristinando il disco intero", "it is deduplicated by Windows Server: restore the whole disk to recover it")),
+            Some(COLLEGAMENTO | GIUNZIONE) => return Err(tr("ntfs.e_un_collegamento")),
+            Some(COMPATTO) => return Err(tr("ntfs.e_un_file_di_sistema")),
+            Some(DEDUPLICATO) => return Err(tr("ntfs.e_deduplicato_da_windows_server")),
             _ => {}
         }
         match self.dati(record)? {
             Dati::Dentro(b) => scrivi(&b),
             // OneDrive e simili: sul disco c'era solo il segnaposto.
             Dati::Fuori { tratti, byte, .. } if byte > 0 && tipo.is_some_and(|t| t & 0xffff_0fff == 0x9000_001a) && tratti.iter().all(|t| t.0.is_none()) => {
-                Err(tr("era solo nel cloud, non sul disco", "it was only in the cloud, not on the disk"))
+                Err(tr("ntfs.era_solo_nel_cloud_non"))
             }
             Dati::Fuori { tratti, byte, scritti, unita: None } => self.semplice(&tratti, byte, scritti, scrivi),
             Dati::Fuori { tratti, byte, scritti, unita: Some(u) } => {

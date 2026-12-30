@@ -3,13 +3,13 @@ use crate::{dati::{self, Smtp, VERSIONE}, servizio};
 use lettre::message::{Mailbox, MultiPart};
 use lettre::transport::smtp::{authentication::Credentials, client::{Tls, TlsParameters}};
 use lettre::{Message, SmtpTransport, Transport};
-use motore::{Esito, lingua::tr, modelli::*};
+use motore::{Esito, lingua::{tr, trv}, modelli::*};
 use std::time::Duration;
 
 const MAX_RIGHE: usize = 40;
 
 fn spedisci(s: &Smtp, oggetto: &str, righe: &[String]) -> Esito<()> {
-    let indirizzo = |x: &str| x.trim().parse::<Mailbox>().map_err(|_| tr(&format!("Indirizzo email non valido: {x}"), &format!("Invalid email address: {x}")));
+    let indirizzo = |x: &str| x.trim().parse::<Mailbox>().map_err(|_| trv("avvisi.indirizzo_email_non_valido", &[&x]));
     let mut m = Message::builder().from(Mailbox::new(Some("Universal Backup".into()), indirizzo(&s.mittente)?.email)).subject(oggetto);
     for d in s.destinatari.split([',', ';']).filter(|d| !d.trim().is_empty()) {
         m = m.to(indirizzo(d)?);
@@ -44,14 +44,14 @@ fn spedisci(s: &Smtp, oggetto: &str, righe: &[String]) -> Esito<()> {
             }
             c = y.source();
         }
-        tr(&format!("Il server di posta non ha accettato l'invio: {x}"), &format!("The mail server did not accept the message: {x}"))
+        trv("avvisi.il_server_di_posta_non", &[&x])
     })
 }
 
 pub fn prova(s: &Smtp) -> Esito<()> {
-    spedisci(s, &tr("Prova di Universal Backup", "Universal Backup test"), &[
-        tr("Le notifiche email funzionano.", "Email notifications work."),
-        tr(&format!("Inviata dal computer {}.", crate::sistema::computer()), &format!("Sent from computer {}.", crate::sistema::computer())),
+    spedisci(s, &tr("avvisi.prova_di_universal_backup"), &[
+        tr("avvisi.le_notifiche_email_funzionano"),
+        trv("avvisi.inviata_dal_computer", &[&crate::sistema::computer()]),
     ])
 }
 
@@ -67,37 +67,36 @@ fn dim(b: u64) -> String {
 
 fn testo(e: &Esecuzione, prossimo: Option<String>) -> (String, Vec<String>) {
     let esito = match e.esito {
-        Risultato::Ok => tr("riuscito", "successful"),
-        Risultato::Avvisi => tr("riuscito con avvisi", "completed with warnings"),
-        Risultato::Errore => tr("NON RIUSCITO", "FAILED"),
-        Risultato::Annullato => tr("annullato", "cancelled"),
+        Risultato::Ok => tr("avvisi.riuscito"),
+        Risultato::Avvisi => tr("avvisi.riuscito_con_avvisi"),
+        Risultato::Errore => tr("avvisi.non_riuscito"),
+        Risultato::Annullato => tr("avvisi.annullato"),
     };
     let tipo = match e.tipo.as_str() {
-        "full" => tr("completo", "full"),
-        "incrementale" => tr("incrementale", "incremental"),
-        "differenziale" => tr("differenziale", "differential"),
+        "full" => tr("avvisi.completo"),
+        "incrementale" => tr("avvisi.incrementale"),
+        "differenziale" => tr("avvisi.differenziale"),
         _ => String::new(),
     };
     let pc = crate::sistema::computer();
     let mut r = vec![
         format!("Computer: {pc}"),
         format!("Backup: {} {}", e.nome, if tipo.is_empty() { String::new() } else { format!("({tipo})") }),
-        format!("{}: {esito}", tr("Esito", "Result")),
-        format!("{}: {}", tr("Inizio", "Start"), e.inizio.format("%d/%m/%Y %H:%M")),
-        format!("{}: {}", tr("Fine", "End"), e.fine.format("%d/%m/%Y %H:%M")),
+        format!("{}: {esito}", tr("avvisi.esito")),
+        format!("{}: {}", tr("avvisi.inizio"), e.inizio.format("%d/%m/%Y %H:%M")),
+        format!("{}: {}", tr("avvisi.fine"), e.fine.format("%d/%m/%Y %H:%M")),
     ];
     if matches!(e.esito, Risultato::Ok | Risultato::Avvisi) && e.file > 0 {
-        r.push(tr(&format!("File: {} in totale ({}), {} copiati, {} scritti", e.file, dim(e.byte), e.file_copiati, dim(e.byte_scritti)),
-                  &format!("Files: {} in total ({}), {} copied, {} written", e.file, dim(e.byte), e.file_copiati, dim(e.byte_scritti))));
+        r.push(trv("avvisi.file_in_totale_copiati_scritti", &[&e.file, &dim(e.byte), &e.file_copiati, &dim(e.byte_scritti)]));
     }
     if let Some(p) = prossimo {
-        r.push(format!("{}: {p}", tr("Prossimo backup", "Next backup")));
+        r.push(format!("{}: {p}", tr("avvisi.prossimo_backup")));
     }
     if !e.messaggi.is_empty() {
         r.push(String::new());
         r.extend(e.messaggi.iter().take(MAX_RIGHE).cloned());
         if e.messaggi.len() > MAX_RIGHE {
-            r.push(tr(&format!("… e altri {} avvisi: vedi la Cronologia.", e.messaggi.len() - MAX_RIGHE), &format!("… and {} more warnings: see History.", e.messaggi.len() - MAX_RIGHE)));
+            r.push(trv("avvisi.e_altri_avvisi_vedi_la", &[&e.messaggi.len() - MAX_RIGHE]));
         }
     }
     (format!("[{pc}] Backup {} {esito}", e.nome), r)

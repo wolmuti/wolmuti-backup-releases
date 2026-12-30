@@ -87,7 +87,7 @@ fn imposta_statistiche(installazione: bool, uso: bool) -> Esito<()> {
 fn imposta_servizio(attivo: bool) -> Esito<()> {
     if attivo {
         if dati::portatile() {
-            return Err(tr("La versione portatile non ha un servizio: tienila aperta, oppure usa quella da installare", "The portable version has no service: keep it open, or use the installable one"));
+            return Err(tr("lib.la_versione_portatile_non_ha"));
         }
         return operazioni::attiva_servizio();
     }
@@ -230,7 +230,7 @@ fn ripristina(aperti: tauri::State<Aperti>, percorso: String, punto: String, sel
     operazioni::avvia_altro(aperti.archivio(&percorso)?, "ripristino", &id, move |a, o| {
         let d = (!destinazione.is_empty()).then(|| PathBuf::from(destinazione));
         if selezione.iter().any(|s| s.contains(contenuto::SEPARA)) {
-            let d = d.ok_or_else(|| tr("Scegli in quale cartella ripristinare", "Choose which folder to restore to"))?;
+            let d = d.ok_or_else(|| tr("lib.scegli_in_quale_cartella_ripristinare"))?;
             return contenuto::ripristina(a, &punto, &selezione, &d, conflitto, o);
         }
         ripristino::ripristina(a, &punto, &selezione, d.as_deref(), conflitto, o)
@@ -239,7 +239,7 @@ fn ripristina(aperti: tauri::State<Aperti>, percorso: String, punto: String, sel
 #[tauri::command(async)]
 fn scrivi_immagine(aperti: tauri::State<Aperti>, percorso: String, punto: String, elemento: String, disco: String) -> Esito<()> {
     let a = aperti.archivio(&percorso)?;
-    let d = sistema::dischi(&[&a.cartella])?.into_iter().flat_map(|d| d.partizioni.clone().into_iter().chain([d])).find(|d| d.percorso == disco).ok_or_else(|| tr("Disco non trovato", "Disk not found"))?;
+    let d = sistema::dischi(&[&a.cartella])?.into_iter().flat_map(|d| d.partizioni.clone().into_iter().chain([d])).find(|d| d.percorso == disco).ok_or_else(|| tr("lib.disco_non_trovato"))?;
     d.libero()?;
     let id = punto.clone();
     operazioni::avvia_altro(a, "ripristino", &id, move |a, o| {
@@ -406,10 +406,10 @@ pub fn avvia() -> i32 {
             let r = (|| {
                 let c = dati::config()?;
                 if c.condizioni < dati::VERSIONE_CONDIZIONI {
-                    return Err(tr("Apri prima il programma e accetta le condizioni d'uso", "Open the program first and accept the terms of use"));
+                    return Err(tr("lib.apri_prima_il_programma_e"));
                 }
                 let nome = a.get(1).cloned().unwrap_or_default();
-                let l = c.lavori.iter().find(|l| l.nome == nome || l.id == nome).ok_or_else(|| tr("Backup non trovato", "Backup not found"))?;
+                let l = c.lavori.iter().find(|l| l.nome == nome || l.id == nome).ok_or_else(|| tr("operazioni.backup_non_trovato"))?;
                 let tipo = a.get(2).map(|t| serde_json::from_value(serde_json::json!(t))).transpose().map_err(|_| AIUTO.to_string())?;
                 operazioni::backup(&l.id, tipo, false)
             })();

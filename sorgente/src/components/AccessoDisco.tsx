@@ -8,15 +8,13 @@ export function AccessoDisco() {
   if (stato.accesso_disco) return null;
   return (
     <div className="panel">
-      <h2>{t("Permesso per leggere tutti i tuoi file", "Permission to read all your files")}</h2>
-      <p style={{ marginTop: 0 }}>{t("macOS protegge alcune cartelle, come Posta, Messaggi e Safari. Per salvarle attiva Universal Backup in Impostazioni di Sistema, Privacy e sicurezza, Accesso completo al disco. Senza questo permesso il backup le salta e te lo segnala.",
-        "macOS protects some folders, such as Mail, Messages and Safari. To back them up turn on Universal Backup in System Settings, Privacy & Security, Full Disk Access. Without this permission the backup skips them and tells you.")}</p>
+      <h2>{t("accessodisco.permesso_per_leggere_tutti_i")}</h2>
+      <p style={{ marginTop: 0 }}>{t("accessodisco.macos_protegge_alcune_cartelle_come")}</p>
       <div className="row">
-        <button className="primary" onClick={() => apriUrl("x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")}>{t("Apri le Impostazioni di Sistema", "Open System Settings")}</button>
-        <button onClick={() => ricarica()}>{t("Controlla di nuovo", "Check again")}</button>
+        <button className="primary" onClick={() => apriUrl("x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")}>{t("accessodisco.apri_le_impostazioni_di_sistema")}</button>
+        <button onClick={() => ricarica()}>{t("accessodisco.controlla_di_nuovo")}</button>
       </div>
-      <p className="muted small" style={{ marginBottom: 0 }}>{t("Se Universal Backup non è nell'elenco aggiungilo con il pulsante +. Dopo un aggiornamento del programma può servire toglierlo e aggiungerlo di nuovo.",
-        "If Universal Backup is not in the list add it with the + button. After a program update you may need to remove it and add it again.")}</p>
+      <p className="muted small" style={{ marginBottom: 0 }}>{t("accessodisco.se_universal_backup_non_e")}</p>
     </div>
   );
 }

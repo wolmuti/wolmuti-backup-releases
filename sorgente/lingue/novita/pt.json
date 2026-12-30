@@ -1,0 +1,21 @@
+{
+ "versione": "0.1.0-beta.5",
+ "aggiunto": [
+  "Mais três idiomas: francês, português e espanhol, também na licença e no manual.",
+  "Tema escuro: segue o computador ou escolhe-o nas Definições.",
+  "Guia e vídeos: como começar e o manual completo, mesmo sem internet.",
+  "Antes de enviar uma mensagem vê tudo o que é enviado.",
+  "Pacotes para computadores com processador ARM64, Windows e Linux.",
+  "Lista dos componentes de outros autores com as suas licenças, em Assistência.",
+  "As Definições ajudam a desinstalar e perguntam se quer apagar também os dados do programa."
+ ],
+ "modificato": [
+  "O programa chama-se agora Wolmuti Backup. Definições, cópias e palavras-passe ficam onde estão.",
+  "Janela, cores e tipos de letra comuns a todos os programas wolmuti.",
+  "Os avisos por email estão nas Definições.",
+  "Condições atualizadas com os dados da empresa: têm de ser aceites de novo. Entretanto as cópias agendadas continuam.",
+  "O registo de erros só é anexado se o escolher.",
+  "No Mac e no Linux as palavras-passe guardadas estão agora cifradas, como no Windows."
+ ],
+ "risolto": []
+}

@@ -93,15 +93,15 @@ fn icona_visibile() -> bool {
 
 fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let lavori = dati::config().map(|c| c.lavori).unwrap_or_default();
-    let esegui = Submenu::with_id(app, "esegui", tr("Esegui un backup", "Run a backup"), !lavori.is_empty())?;
+    let esegui = Submenu::with_id(app, "esegui", tr("finestra.esegui_un_backup"), !lavori.is_empty())?;
     for l in &lavori {
         esegui.append(&MenuItem::with_id(app, format!("backup:{}", l.id), &l.nome, true, None::<&str>)?)?;
     }
     Menu::with_items(app, &[
-        &MenuItem::with_id(app, "apri", tr("Apri Universal Backup", "Open Universal Backup"), true, None::<&str>)?,
+        &MenuItem::with_id(app, "apri", tr("finestra.apri_universal_backup"), true, None::<&str>)?,
         &esegui,
         &PredefinedMenuItem::separator(app)?,
-        &MenuItem::with_id(app, "esci", tr("Esci", "Quit"), true, None::<&str>)?,
+        &MenuItem::with_id(app, "esci", tr("finestra.esci"), true, None::<&str>)?,
     ])
 }
 
@@ -181,15 +181,15 @@ fn avvisa_chiusura() {
         return;
     }
     let dove = if !icona_visibile() {
-        tr("Per riaprirlo usa di nuovo la sua icona tra i programmi.", "To open it again use its icon among your apps.")
+        tr("finestra.per_riaprirlo_usa_di_nuovo")
     } else if cfg!(target_os = "macos") {
-        tr("Lo trovi nella barra dei menu, in alto.", "Find it in the menu bar, at the top.")
+        tr("finestra.lo_trovi_nella_barra_dei")
     } else if cfg!(windows) {
-        tr("Lo trovi vicino all'ora, in basso a destra. Per chiuderlo: tasto destro, Esci.", "Find it next to the clock, at the bottom right. To close it: right click, Quit.")
+        tr("finestra.lo_trovi_vicino_all_ora")
     } else {
-        tr("Lo trovi tra le icone del pannello.", "Find it among the panel icons.")
+        tr("finestra.lo_trovi_tra_le_icone")
     };
-    avvisi::mostra(&tr("Universal Backup resta attivo", "Universal Backup stays active"), &dove);
+    avvisi::mostra(&tr("finestra.universal_backup_resta_attivo"), &dove);
 }
 
 /// Tiene aperto il programma dopo la chiusura della finestra.

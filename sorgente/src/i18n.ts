@@ -1,54 +1,64 @@
-// Lingua dell'interfaccia: italiano sui computer configurati in italiano, inglese altrove.
-// La scelta si può cambiare in Impostazioni (salvata in localStorage); al cambio l'app si ricarica.
+// Lingua dell'interfaccia. I testi stanno in lingue/interfaccia/<lingua>.json: nel codice ci sono solo le chiavi.
+// All'avvio vale la lingua del computer, altrimenti l'inglese; la scelta fatta nel programma resta in localStorage.
+import it from "../lingue/interfaccia/it.json";
+import en from "../lingue/interfaccia/en.json";
+import fr from "../lingue/interfaccia/fr.json";
+import pt from "../lingue/interfaccia/pt.json";
+import es from "../lingue/interfaccia/es.json";
 
-export type Lang = "it" | "en";
+export type Chiave = keyof typeof it;
+type Testi = Record<Chiave, string>;
+
+/** Per aggiungere una lingua: i file in lingue/, una riga qui e una in motore/src/lingua.rs. */
+export const LINGUE = {
+  it: { nome: "Italiano", locale: "it-IT", pagina: "it/universal-backup", testi: it as Testi },
+  en: { nome: "English", locale: "en-GB", pagina: "en/universal-backup-en", testi: en as Testi },
+  fr: { nome: "Français", locale: "fr-FR", pagina: "fr/universal-backup-fr", testi: fr as Testi },
+  pt: { nome: "Português", locale: "pt-PT", pagina: "pt/universal-backup-pt", testi: pt as Testi },
+  es: { nome: "Español", locale: "es-ES", pagina: "es/universal-backup-es", testi: es as Testi },
+};
+export type Lang = keyof typeof LINGUE;
 
 const KEY = "lingua";
+const valida = (l: string | null | undefined): Lang | undefined => (l && l in LINGUE ? (l as Lang) : undefined);
 
-export function systemLang(): Lang {
-  const langs = typeof navigator !== "undefined" ? [...(navigator.languages ?? []), navigator.language] : [];
-  const first = (langs.find(Boolean) ?? "").toLowerCase();
-  return first.startsWith("it") ? "it" : "en";
+export function systemLang(preferite: readonly string[] = navigator.languages ?? [navigator.language]): Lang {
+  return valida(preferite[0]?.toLowerCase().split("-")[0]) ?? "en";
 }
 
-function initial(): Lang {
-  // Nei test si forza la lingua con globalThis.__LINGUA__.
-  const forced = (globalThis as { __LINGUA__?: string }).__LINGUA__;
-  if (forced === "it" || forced === "en") return forced;
+function iniziale(): Lang {
+  // La demo sul sito e il manuale chiedono una lingua precisa con ?lingua=fr.
+  const chiesta = valida(new URLSearchParams(location.search).get("lingua"));
+  if (chiesta) return chiesta;
   try {
-    const saved = localStorage.getItem(KEY);
-    if (saved === "it" || saved === "en") return saved;
+    return valida(localStorage.getItem(KEY)) ?? systemLang();
   } catch {
-    /* localStorage non disponibile */
+    return systemLang();
   }
-  return systemLang();
 }
 
-let current: Lang = initial();
-if (typeof document !== "undefined") document.documentElement.lang = current;
+const corrente: Lang = iniziale();
+document.documentElement.lang = corrente;
 
-export const lang = () => current;
+export const lang = () => corrente;
 
-/** Testo nella lingua attiva: t("Salva", "Save"). */
-export const t = (it: string, en: string) => (current === "it" ? it : en);
+/** Sostituisce {0}, {1}… con i valori, in un solo passaggio. */
+export const riempi = (testo: string, valori: unknown[]) => testo.replace(/\{(\d+)\}/g, (x, n) => (n in valori ? String(valori[+n]) : x));
 
-/** Nome del programma: "Gestionale Base" in italiano, "Basic Business Manager" in inglese. */
-export const appName = () => "Universal Backup";
+/** Testo nella lingua attiva: t("comune.versione", "1.0"). */
+export const t = (chiave: Chiave, ...valori: unknown[]) => riempi(LINGUE[corrente].testi[chiave], valori);
 
-if (typeof document !== "undefined") document.title = `${appName()} BETA · by wolmuti`;
-
-/** Imposta la lingua (null = segui il sistema) e ricarica l'interfaccia. */
-export function setLang(l: Lang | null) {
-  if (l) localStorage.setItem(KEY, l);
-  else localStorage.removeItem(KEY);
-  current = l ?? systemLang();
+/** Cambia lingua e ricarica l'interfaccia. */
+export function setLang(l: Lang) {
+  localStorage.setItem(KEY, l);
+  const u = new URL(location.href);
+  if (u.searchParams.has("lingua")) {
+    u.searchParams.set("lingua", l);
+    history.replaceState(null, "", u);
+  }
   location.reload();
 }
 
-export const savedLang = (): Lang | null => {
-  const s = localStorage.getItem(KEY);
-  return s === "it" || s === "en" ? s : null;
-};
-
 /** Locale per numeri e date. */
-export const locale = () => (current === "it" ? "it-IT" : "en-GB");
+export const locale = () => LINGUE[corrente].locale;
+export const paginaSito = () => `https://wolmuti.com/${LINGUE[corrente].pagina}/`;

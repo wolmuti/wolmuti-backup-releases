@@ -1,5 +1,5 @@
 //! Consultazione, ripristino granulare e verifica dei backup.
-use crate::{ANNULLATO, Esito, Osservatore, archivio::*, lingua::tr, modelli::Voce};
+use crate::{ANNULLATO, Esito, Osservatore, archivio::*, lingua::{tr, trv}, modelli::Voce};
 use chrono::{DateTime, Local, TimeZone};
 use filetime::FileTime;
 use serde::{Deserialize, Serialize};
@@ -111,7 +111,7 @@ fn relativo(p: &str, windows: bool) -> PathBuf {
 pub(crate) fn affianca(p: &Path) -> PathBuf {
     let base = p.file_stem().unwrap_or_default().to_string_lossy().into_owned();
     let est = p.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
-    (1..).map(|n| p.with_file_name(if n == 1 { format!("{base} ({}){est}", tr("ripristinato", "restored")) } else { format!("{base} ({} {n}){est}", tr("ripristinato", "restored")) }))
+    (1..).map(|n| p.with_file_name(if n == 1 { format!("{base} ({}){est}", tr("ripristino.ripristinato")) } else { format!("{base} ({} {n}){est}", tr("ripristino.ripristinato")) }))
         .find(|q| fs::symlink_metadata(q).is_err())
         .unwrap()
 }
@@ -121,15 +121,15 @@ pub fn ripristina(arch: &Archivio, id: &str, selezione: &[String], destinazione:
     let indice = arch.leggi_indice(id)?;
     let win = indice.sistema == "windows";
     if destinazione.is_none() && win != cfg!(windows) {
-        return Err(tr("Questo backup viene da un altro sistema operativo: scegli una cartella in cui ripristinare", "This backup comes from another operating system: choose a folder to restore to"));
+        return Err(tr("ripristino.questo_backup_viene_da_un"));
     }
     let s = sep(&indice);
     let scelti: Vec<&Elemento> = indice.voci.iter().filter(|e| selezione.is_empty() || selezione.iter().any(|x| sotto(&e.p, x, s))).collect();
     if scelti.is_empty() {
-        return Err(tr("Nessun file da ripristinare", "No files to restore"));
+        return Err(tr("ripristino.nessun_file_da_ripristinare"));
     }
     if destinazione.is_none() && scelti.iter().any(|e| e.t == Genere::Disco) {
-        return Err(tr("Per un'immagine scegli una cartella oppure il disco su cui scriverla", "For an image choose a folder or the disk to write it to"));
+        return Err(tr("ripristino.per_un_immagine_scegli_una"));
     }
     let contenuti = || scelti.iter().filter(|e| matches!(e.t, Genere::File | Genere::Disco));
     oss.fase("ripristino", contenuti().count() as u64, contenuti().map(|e| e.s).sum());
@@ -171,7 +171,7 @@ pub fn ripristina(arch: &Archivio, id: &str, selezione: &[String], destinazione:
         match r {
             Ok(()) => {}
             Err(x) if x == ANNULLATO => return Err(x),
-            Err(x) => c.avvisi.push(tr(&format!("Non ripristinato: {} ({x})", e.p), &format!("Not restored: {} ({x})", e.p))),
+            Err(x) => c.avvisi.push(trv("ripristino.non_ripristinato", &[&e.p, &x])),
         }
     }
     // Permessi e date delle cartelle alla fine, dalla più profonda: scriverci dentro li cambierebbe.
@@ -273,9 +273,9 @@ fn scrivi_pezzi(indice: &Indice, e: &Elemento, f: &mut File, lettore: &mut Letto
 /// Scrive un'immagine su un disco o una partizione già aperti, cancellandone il contenuto. `elemento` "" = la prima.
 pub fn scrivi_disco(arch: &Archivio, id: &str, elemento: &str, f: &mut File, spazio: u64, oss: &dyn Osservatore) -> Esito<Conteggio> {
     let indice = arch.leggi_indice(id)?;
-    let e = indice.voci.iter().find(|e| e.t == Genere::Disco && (elemento.is_empty() || e.p == elemento)).ok_or_else(|| tr("Questo backup non contiene l'immagine di un disco", "This backup does not contain a disk image"))?;
+    let e = indice.voci.iter().find(|e| e.t == Genere::Disco && (elemento.is_empty() || e.p == elemento)).ok_or_else(|| tr("ripristino.questo_backup_non_contiene_l"))?;
     if spazio < e.s {
-        return Err(tr("Il disco scelto è più piccolo di quello salvato", "The chosen disk is smaller than the saved one"));
+        return Err(tr("ripristino.il_disco_scelto_e_piu"));
     }
     oss.fase("ripristino", 1, e.s);
     let mut lettore = Lettore::nuovo(arch);
@@ -326,7 +326,7 @@ pub fn verifica(arch: &Archivio, id: &str, oss: &dyn Osservatore) -> Esito<Conte
         if matches!(e.t, Genere::File | Genere::Disco) {
             c.file += 1;
             if e.c.iter().any(|i| rotti.contains(i) || *i as usize >= indice.pezzi.len()) {
-                c.avvisi.push(tr(&format!("File danneggiato nel backup: {}", e.p), &format!("File damaged in the backup: {}", e.p)));
+                c.avvisi.push(trv("ripristino.file_danneggiato_nel_backup", &[&e.p]));
             }
         }
     }

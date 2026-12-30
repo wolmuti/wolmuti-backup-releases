@@ -1,5 +1,5 @@
 //! Elenco dei file da salvare.
-use crate::{ANNULLATO, Esito, Osservatore, archivio::*, lingua::tr};
+use crate::{ANNULLATO, Esito, Osservatore, archivio::*, lingua::{tr, trv}};
 use globset::{GlobBuilder, GlobSet, GlobSetBuilder};
 use std::fs::{self, Metadata};
 use std::path::{Path, PathBuf};
@@ -23,7 +23,7 @@ impl Esclusioni {
             let r = r.trim_end_matches('/');
             let schema = if r.contains('/') { r.to_string() } else { format!("**/{r}") };
             b.add(GlobBuilder::new(&schema).case_insensitive(cfg!(any(windows, target_os = "macos"))).literal_separator(true).build()
-                .map_err(|e| tr(&format!("Esclusione non valida «{r}»: {e}"), &format!("Invalid exclusion “{r}”: {e}")))?);
+                .map_err(|e| trv("scansione.esclusione_non_valida", &[&r, &e]))?);
         }
         Ok(Self(b.build().map_err(|e| e.to_string())?))
     }
@@ -54,7 +54,7 @@ fn elemento(p: String, t: Genere, m: &Metadata) -> Elemento {
 }
 
 fn non_letto(p: &Path, e: impl std::fmt::Display) -> String {
-    tr(&format!("Non copiato: {} ({e})", p.display()), &format!("Not copied: {} ({e})", p.display()))
+    trv("backup.non_copiato", &[&p.display(), &e])
 }
 
 /// Cammina le sorgenti senza seguire i collegamenti. `salta` è la cartella dell'archivio, da non includere mai.
@@ -79,7 +79,7 @@ pub fn scandisci(sorgenti: &[String], escl: &Esclusioni, salta: &Path, mappa: Ma
             }
             let radice = meta.is_some();
             let Some(nome) = logico.to_str().map(String::from) else {
-                avvisi.push(non_letto(&logico, tr("nome con caratteri non validi", "name with invalid characters")));
+                avvisi.push(non_letto(&logico, tr("scansione.nome_con_caratteri_non_validi")));
                 continue;
             };
             if (!radice && escl.escluso(&nome)) || visti.contains(&nome) {
@@ -119,7 +119,7 @@ pub fn scandisci(sorgenti: &[String], escl: &Esclusioni, salta: &Path, mappa: Ma
                         el.l = Some(l);
                         trovati.push(Trovato { elemento: el, leggi_da: fisico });
                     }
-                    Ok(None) => avvisi.push(non_letto(&logico, tr("collegamento non valido", "invalid link"))),
+                    Ok(None) => avvisi.push(non_letto(&logico, tr("scansione.collegamento_non_valido"))),
                     Err(e) => avvisi.push(non_letto(&logico, e)),
                 }
             } else if m.is_file() {

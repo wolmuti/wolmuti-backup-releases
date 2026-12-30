@@ -9,13 +9,13 @@ export function AggiornaButton({ agg }: { agg: Aggiornamento }) {
   if (!agg.automatico || error)
     return (
       <span className="row">
-        {error && <span className="small">{t("Aggiornamento automatico non riuscito", "Automatic update failed")}: {error}</span>}
-        <button className="primary" onClick={() => apriUrl(agg.pagina || "https://wolmuti.com")}>{t("Scarica da wolmuti.com", "Download from wolmuti.com")}</button>
+        {error && <span className="small">{t("aggiornabutton.aggiornamento_automatico_non_riuscito")}: {error}</span>}
+        <button className="primary" onClick={() => apriUrl(agg.pagina || "https://wolmuti.com")}>{t("aggiornabutton.scarica_da_wolmuti_com")}</button>
       </span>
     );
   return (
     <button className="primary" disabled={busy} onClick={() => { setBusy(true); api.installaAggiornamento().catch((e) => setError(errMsg(e))).finally(() => setBusy(false)); }}>
-      {busy ? t("Scarico e installo…", "Downloading and installing…") : t("Aggiorna ora", "Update now")}
+      {busy ? t("aggiornabutton.scarico_e_installo") : t("aggiornabutton.aggiorna_ora")}
     </button>
   );
 }

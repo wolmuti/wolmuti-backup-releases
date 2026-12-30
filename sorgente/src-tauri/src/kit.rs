@@ -18,7 +18,7 @@ fn scheda() -> String {
     } else {
         &[("uname", &["-a"]), ("cat", &["/etc/os-release"]), ("lsblk", &["-o", "NAME,SIZE,TYPE,FSTYPE,LABEL,UUID,MOUNTPOINTS"]), ("cat", &["/etc/fstab"]), ("ip", &["address"]), ("dpkg-query", &["-W", "-f", "${Package} ${Version}\n"]), ("rpm", &["-qa"]), ("flatpak", &["list"])]
     };
-    let mut s = format!("{}: {}\n{}: {}\n", "Computer", computer(), tr("Data", "Date"), chrono::Local::now().format("%d/%m/%Y %H:%M"));
+    let mut s = format!("{}: {}\n{}: {}\n", "Computer", computer(), tr("kit.data"), chrono::Local::now().format("%d/%m/%Y %H:%M"));
     for (p, a) in voci {
         if let Ok(o) = esegui(comando(p).args(*a)) {
             s += &format!("\n===== {p} {} =====\n{o}\n", if *p == "powershell" { "" } else { a.first().copied().unwrap_or("") });
@@ -44,7 +44,7 @@ fn copia_programma(dir: &Path) -> Esito<String> {
 
 pub fn crea(id: &str, destinazione: &str) -> Esito<PathBuf> {
     let c = dati::config()?;
-    let l = c.lavori.iter().find(|l| l.id == id).ok_or_else(|| tr("Backup non trovato", "Backup not found"))?;
+    let l = c.lavori.iter().find(|l| l.id == id).ok_or_else(|| tr("operazioni.backup_non_trovato"))?;
     let dir = Path::new(destinazione).join(format!("Universal Backup kit - {}", nome_cartella(&computer())));
     fs::create_dir_all(&dir).map_err(|e| format!("{}: {e}", dir.display()))?;
     let programma = copia_programma(&dir)?;

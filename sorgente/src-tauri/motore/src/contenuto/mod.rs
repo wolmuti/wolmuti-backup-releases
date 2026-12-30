@@ -4,7 +4,7 @@ mod exfat;
 mod ntfs;
 
 use crate::ripristino::{Conflitto, Conteggio, MASSIMO_TROVATI, affianca, sostituisci};
-use crate::{ANNULLATO, Esito, Osservatore, archivio::*, lingua::tr, modelli::Voce};
+use crate::{ANNULLATO, Esito, Osservatore, archivio::*, lingua::{tr, trv}, modelli::Voce};
 use chrono::{Local, TimeZone};
 use std::collections::VecDeque;
 use std::fs;
@@ -266,17 +266,15 @@ fn nome_valido(n: &str) -> bool {
 
 impl Volume {
     fn apri(tipo: Tipo, f: Finestra) -> Esito<Self> {
-        let altrimenti = tr("Si può comunque ripristinare l'intero disco o la partizione", "You can still restore the whole disk or partition");
+        let altrimenti = tr("mod.si_puo_comunque_ripristinare_l");
         Ok(match tipo {
             Tipo::Ntfs => Self::Ntfs(ntfs::Volume::apri(f)?),
             Tipo::Ext => Self::Ext(ext4_view::Ext4::load(Box::new(f)).map_err(|e| e.to_string())?),
             Tipo::Fat => Self::Fat(fatfs::FileSystem::new(f, fatfs::FsOptions::new().oem_cp_converter(&Cp850)).map_err(|e| e.to_string())?),
             Tipo::Exfat => Self::Exfat(exfat::Volume::apri(f)?),
-            Tipo::BitLocker | Tipo::Luks => return Err(tr(
-                &format!("Questa partizione era cifrata quando è stata copiata: i singoli file non si possono leggere. {altrimenti}"),
-                &format!("This partition was encrypted when it was copied: single files cannot be read. {altrimenti}"))),
-            Tipo::Altro(n) => return Err(tr(&format!("Il formato {n} non si può sfogliare. {altrimenti}"), &format!("The {n} format cannot be browsed. {altrimenti}"))),
-            Tipo::Sconosciuto => return Err(tr(&format!("Questa partizione non contiene file leggibili. {altrimenti}"), &format!("This partition has no readable files. {altrimenti}"))),
+            Tipo::BitLocker | Tipo::Luks => return Err(trv("mod.questa_partizione_era_cifrata_quando", &[&altrimenti])),
+            Tipo::Altro(n) => return Err(trv("mod.il_formato_non_si_puo", &[&n, &altrimenti])),
+            Tipo::Sconosciuto => return Err(trv("mod.questa_partizione_non_contiene_file", &[&altrimenti])),
         })
     }
 
@@ -406,7 +404,7 @@ fn dividi(p: &str) -> Esito<(usize, Vec<&str>)> {
 
 impl Contenuto {
     pub fn apri(arch: &Archivio, indice: Arc<Indice>, elemento: &str) -> Esito<Self> {
-        let e = indice.voci.iter().find(|e| e.t == Genere::Disco && e.p == elemento).ok_or_else(|| tr("Disco non trovato nel backup", "Disk not found in the backup"))?;
+        let e = indice.voci.iter().find(|e| e.t == Genere::Disco && e.p == elemento).ok_or_else(|| tr("mod.disco_non_trovato_nel_backup"))?;
         let (blocchi, byte) = (e.c.clone(), e.s);
         let nucleo: Arc<Mutex<dyn Base>> = Arc::new(Mutex::new(Nucleo { lettore: Lettore::nuovo(arch), indice, blocchi, byte, recenti: VecDeque::new() }));
         let mut tutto = Finestra { nucleo: nucleo.clone(), inizio: 0, byte, pos: 0 };
@@ -420,7 +418,7 @@ impl Contenuto {
             let formato = match tipo {
                 Tipo::Ntfs => "NTFS", Tipo::Ext => "ext4", Tipo::Fat => "FAT", Tipo::Exfat => "exFAT", Tipo::BitLocker => "BitLocker", Tipo::Luks => "LUKS", Tipo::Altro(x) => x, Tipo::Sconosciuto => "",
             };
-            let numero = tr(&format!("Partizione {}", n + 1), &format!("Partition {}", n + 1));
+            let numero = trv("sistema.partizione", &[&n + 1]);
             let nome = [numero.as_str(), etichetta.trim(), formato].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" · ");
             c.parti.push(Parte { inizio, byte: lungo, tipo, nome });
         }
@@ -448,7 +446,7 @@ impl Contenuto {
     fn trova(v: &mut Volume, nomi: &[&str]) -> Esito<Nodo> {
         let mut qui = v.radice();
         for n in nomi {
-            qui = v.figli(&qui)?.into_iter().find(|x| x.nome == **n).ok_or_else(|| tr(&format!("«{n}» non trovato"), &format!("“{n}” not found")))?;
+            qui = v.figli(&qui)?.into_iter().find(|x| x.nome == **n).ok_or_else(|| trv("mod.non_trovato", &[&n]))?;
         }
         Ok(qui)
     }
@@ -573,7 +571,7 @@ impl Contenuto {
             }
         }
         if collegamenti > 0 {
-            c.avvisi.push(tr(&format!("Collegamenti non ripristinati: {collegamenti}"), &format!("Links not restored: {collegamenti}")));
+            c.avvisi.push(trv("mod.collegamenti_non_ripristinati", &[&collegamenti]));
         }
         Ok(())
     }
@@ -614,7 +612,7 @@ impl Contenuto {
 }
 
 fn non_ripristinato(p: &Path, e: &str) -> String {
-    tr(&format!("Non ripristinato: {} ({e})", p.display()), &format!("Not restored: {} ({e})", p.display()))
+    trv("ripristino.non_ripristinato", &[&p.display(), &e])
 }
 
 /// Se il percorso porta dentro l'immagine di un disco: l'immagine e il percorso al suo interno ("" = l'immagine stessa).
@@ -627,7 +625,7 @@ pub fn ripristina(arch: &Archivio, id: &str, selezione: &[String], destinazione:
     let indice = Arc::new(arch.leggi_indice(id)?);
     let mut per_disco: Vec<(&str, Vec<&str>)> = Vec::new();
     for s in selezione {
-        let (e, d) = s.split_once(SEPARA).ok_or_else(|| tr("Scegli dischi interi oppure singoli file, non entrambi", "Choose either whole disks or single files, not both"))?;
+        let (e, d) = s.split_once(SEPARA).ok_or_else(|| tr("mod.scegli_dischi_interi_oppure_singoli"))?;
         match per_disco.iter_mut().find(|x| x.0 == e) {
             Some(x) => x.1.push(d),
             None => per_disco.push((e, vec![d])),

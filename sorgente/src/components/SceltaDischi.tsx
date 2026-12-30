@@ -13,14 +13,14 @@ export function SceltaDischi({ l, set, dischi }: { l: Lavoro; set: (x: Partial<L
     set({ dischi: [...l.dischi.filter((x) => x.id !== id && !togli.some((y) => y.id === x.id)), ...(si ? [{ id, nome }] : [])] });
   const presenti = (dischi ?? []).flatMap((d) => [d, ...d.partizioni]);
   const assenti = dischi ? l.dischi.filter((x) => !presenti.some((d) => d.id === x.id)) : [];
-  const quiBackup = t("contiene i backup", "holds the backups");
+  const quiBackup = t("sceltadischi.contiene_i_backup");
 
   return (
     <>
       {l.computer && (
         <label className="check"><input type="checkbox" checked={l.escludi_nuovi} onChange={(e) => set({ escludi_nuovi: e.target.checked })} />
-          <span>{t("Escludi le periferiche collegate in seguito", "Exclude devices connected later")}<br />
-            <span className="small muted">{t("Chiavette e dischi che collegherai dopo aver creato questo backup non verranno copiati.", "USB sticks and drives you connect after creating this backup will not be copied.")}</span></span></label>
+          <span>{t("sceltadischi.escludi_le_periferiche_collegate_in")}<br />
+            <span className="small muted">{t("sceltadischi.chiavette_e_dischi_che_collegherai")}</span></span></label>
       )}
       <ErrorBox error={error} />
       <ul className="disks">
@@ -31,8 +31,8 @@ export function SceltaDischi({ l, set, dischi }: { l: Lavoro; set: (x: Partial<L
             return (
               <li key={d.percorso} className={`disk ${fuori ? "off" : ""}`}>
                 <div className="riga"><span className="nome"><strong>{d.nome}</strong> <span className="small muted">{dim(d.byte)}</span></span>
-                  <span className={`badge ${fuori ? "" : "ok"}`}>{d.archivio ? t(`Escluso: ${quiBackup}`, `Excluded: ${quiBackup}`) : dopo ? t("Escluso: collegato dopo", "Excluded: connected later") : t("Incluso", "Included")}</span>
-                  {dopo && !d.archivio && <button onClick={() => metti(d, true)}>{t("Includi", "Include")}</button>}</div>
+                  <span className={`badge ${fuori ? "" : "ok"}`}>{d.archivio ? t("sceltadischi.escluso", quiBackup) : dopo ? t("sceltadischi.escluso_collegato_dopo") : t("sceltadischi.incluso")}</span>
+                  {dopo && !d.archivio && <button onClick={() => metti(d, true)}>{t("sceltadischi.includi")}</button>}</div>
                 {d.partizioni.length > 0 && <div className="small muted" style={{ marginTop: 4 }}>{d.partizioni.map((p) => p.nome).join(", ")}</div>}
               </li>
             );
@@ -41,7 +41,7 @@ export function SceltaDischi({ l, set, dischi }: { l: Lavoro; set: (x: Partial<L
             <li key={d.percorso} className={`disk ${d.archivio && d.partizioni.length < 2 ? "off" : ""}`}>
               <label><input type="checkbox" checked={scelto(d)} disabled={d.archivio && !scelto(d)} onChange={(e) => metti(d, e.target.checked, d.partizioni)} />
                 <span className="nome"><strong>{d.nome}</strong> <span className="small muted">{dim(d.byte)}</span></span>
-                {d.archivio && <span className="badge">{quiBackup}</span>}{d.esterno && !d.archivio && <span className="badge">{t("esterno", "external")}</span>}</label>
+                {d.archivio && <span className="badge">{quiBackup}</span>}{d.esterno && !d.archivio && <span className="badge">{t("sceltadischi.esterno")}</span>}</label>
               {d.partizioni.length > 0 && (
                 <ul>{d.partizioni.map((p) => (
                   <li key={p.percorso}><label><input type="checkbox" checked={scelto(d) || scelto(p)} disabled={scelto(d) || (p.archivio && !scelto(p))} onChange={(e) => metti(p, e.target.checked)} />
@@ -52,21 +52,21 @@ export function SceltaDischi({ l, set, dischi }: { l: Lavoro; set: (x: Partial<L
           );
         })}
         {assenti.map((d) => (
-          <li key={d.id} className="disk off"><div className="riga"><span className="nome">{d.nome}</span><span className="badge avvisi">{t("Non collegato", "Not connected")}</span><button onClick={() => metti(d, false)}>{t("Togli", "Remove")}</button></div></li>
+          <li key={d.id} className="disk off"><div className="riga"><span className="nome">{d.nome}</span><span className="badge avvisi">{t("sceltadischi.non_collegato")}</span><button onClick={() => metti(d, false)}>{t("sceltadischi.togli")}</button></div></li>
         ))}
       </ul>
-      {!dischi && <p className="muted">{t("Cerco i dischi…", "Looking for disks…")}</p>}
-      {dischi && !dischi.length && <p className="muted">{t("Nessun disco trovato.", "No disks found.")}</p>}
+      {!dischi && <p className="muted">{t("sceltadischi.cerco_i_dischi")}</p>}
+      {dischi && !dischi.length && <p className="muted">{t("sceltadischi.nessun_disco_trovato")}</p>}
       {!stato.amministratore && (
         <div className="info" style={{ marginTop: 14 }}>
-          {t("Per leggere i dischi interi il programma deve essere aperto come amministratore.", "To read whole disks the program must be opened as administrator.")}
-          {stato.os === "windows" && <> <button onClick={() => api.riapriAmministratore().catch((e) => setError(errMsg(e)))}>{t("Riapri come amministratore", "Reopen as administrator")}</button></>}
+          {t("sceltadischi.per_leggere_i_dischi_interi")}
+          {stato.os === "windows" && <> <button onClick={() => api.riapriAmministratore().catch((e) => setError(errMsg(e)))}>{t("sceltadischi.riapri_come_amministratore")}</button></>}
         </div>
       )}
       <p className="small muted">{stato.os === "linux"
-        ? t("Per una copia coerente del disco di sistema avvia il computer dalla ISO di Universal Backup: un disco in uso cambia mentre viene copiato.", "For a consistent copy of the system disk start the computer from the Universal Backup ISO: a disk in use changes while it is copied.")
-        : t("Si può fare mentre usi il computer. Per ripristinare il disco di Windows si avvia il computer dalla ISO di Universal Backup.", "It can run while you use the computer. To restore the Windows disk, start the computer from the Universal Backup ISO.")}{" "}
-        {t("Recuperi dischi e partizioni intere, oppure singoli file e cartelle.", "You can recover whole disks and partitions, or single files and folders.")}</p>
+        ? t("sceltadischi.per_una_copia_coerente_del")
+        : t("sceltadischi.si_puo_fare_mentre_usi")}{" "}
+        {t("sceltadischi.recuperi_dischi_e_partizioni_intere")}</p>
     </>
   );
 }

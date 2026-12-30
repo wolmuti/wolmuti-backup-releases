@@ -1,7 +1,7 @@
 //! Servizi di wolmuti.com (gli stessi di Gestionale Base: modulo WordPress «Software wolmuti»), registro degli errori e segnalazioni.
 //! Nomi, percorsi e contenuto dei file salvati non vengono mai inviati, salvo il registro allegato dall'utente a una segnalazione.
 use crate::dati::{self, VERSIONE};
-use motore::{Esito, lingua::{corrente, tr}};
+use motore::{Esito, lingua::{corrente, tr, trv}};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::fs::{self, OpenOptions};
@@ -131,14 +131,14 @@ pub fn componi(s: &Segnalazione) -> Testo {
 /// Invia la segnalazione a support@wolmuti.com passando dal sito; restituisce il suo numero.
 pub fn segnala(s: &Segnalazione) -> Esito<u64> {
     if s.messaggio.trim().len() < 5 {
-        return Err(tr("Scrivi almeno qualche parola.", "Please write a few words."));
+        return Err(tr("servizi.scrivi_almeno_qualche_parola"));
     }
     let t = componi(s);
     let r = invia("/feedback", &json!({
         "app": APP, "versione": VERSIONE, "os": os(), "arch": std::env::consts::ARCH, "lingua": corrente(), "tipo": s.tipo, "nome": s.nome,
         "email": s.email, "messaggio": s.messaggio.trim(), "oggetto": t.oggetto, "testo": t.testo,
     }))
-    .map_err(|e| tr(&format!("Invio non riuscito ({e}). Usa il tuo programma di posta oppure salva su file."), &format!("Sending failed ({e}). Use your email program or save to a file.")))?;
+    .map_err(|e| trv("servizi.invio_non_riuscito_usa_il", &[&e]))?;
     log("INFO", &format!("Segnalazione inviata ({})", s.tipo));
     Ok(r["id"].as_u64().unwrap_or(0))
 }
