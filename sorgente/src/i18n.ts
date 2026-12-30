@@ -11,11 +11,11 @@ type Testi = Record<Chiave, string>;
 
 /** Per aggiungere una lingua: i file in lingue/, una riga qui e una in motore/src/lingua.rs. */
 export const LINGUE = {
-  it: { nome: "Italiano", locale: "it-IT", pagina: "it/universal-backup", testi: it as Testi },
-  en: { nome: "English", locale: "en-GB", pagina: "en/universal-backup-en", testi: en as Testi },
-  fr: { nome: "Français", locale: "fr-FR", pagina: "fr/universal-backup-fr", testi: fr as Testi },
-  pt: { nome: "Português", locale: "pt-PT", pagina: "pt/universal-backup-pt", testi: pt as Testi },
-  es: { nome: "Español", locale: "es-ES", pagina: "es/universal-backup-es", testi: es as Testi },
+  it: { nome: "Italiano", locale: "it-IT", pagina: "it/wolmuti-backup", testi: it as Testi },
+  en: { nome: "English", locale: "en-GB", pagina: "en/wolmuti-backup-en", testi: en as Testi },
+  fr: { nome: "Français", locale: "fr-FR", pagina: "fr/wolmuti-backup-fr", testi: fr as Testi },
+  pt: { nome: "Português", locale: "pt-PT", pagina: "pt/wolmuti-backup-pt", testi: pt as Testi },
+  es: { nome: "Español", locale: "es-ES", pagina: "es/wolmuti-backup-es", testi: es as Testi },
 };
 export type Lang = keyof typeof LINGUE;
 

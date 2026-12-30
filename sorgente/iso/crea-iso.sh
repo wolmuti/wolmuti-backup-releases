@@ -20,7 +20,7 @@ base() {
   mkdir -p "$LAVORO"
   [ -x "$R/bin/bash" ] || debootstrap --variant=minbase --components=main,universe noble "$R" "$MIRROR"
   printf 'deb %s noble main universe\ndeb %s noble-updates main universe\ndeb %s noble-security main universe\n' "$MIRROR" "$MIRROR" "$MIRROR" > "$R/etc/apt/sources.list"
-  echo universal-backup > "$R/etc/hostname"
+  echo wolmuti-backup > "$R/etc/hostname"
   printf '#!/bin/sh\nexit 101\n' > "$R/usr/sbin/policy-rc.d"; chmod +x "$R/usr/sbin/policy-rc.d"
   monta
   dentro apt-get update -q
@@ -44,11 +44,12 @@ iso() {
   dentro apt-get clean
   cp -r "$QUI/file/." "$R/"
   chmod 755 "$R"/usr/local/bin/ub-*
+  echo wolmuti-backup > "$R/etc/hostname"
   mkdir -p "$R/usr/share/ub" "$R/var/crash"; cp "$QUI/../src/assets/wolmuti.png" "$R/usr/share/ub/"
   dentro systemctl enable ub-schermo.service NetworkManager.service
   dentro systemctl set-default multi-user.target
   dentro systemctl mask getty@tty1.service apt-daily.timer apt-daily-upgrade.timer casper-md5check.service
-  sed -i 's/^export HOST=.*/export HOST="disaster-recovery"/; s/^# export FLAVOUR=.*/export FLAVOUR="universal-backup"/' "$R/etc/casper.conf"
+  sed -i 's/^export HOST=.*/export HOST="disaster-recovery"/; s/^\(# \)\?export FLAVOUR=.*/export FLAVOUR="wolmuti-backup"/' "$R/etc/casper.conf"
   dentro update-initramfs -u
   touch "$R/etc/.updated" "$R/var/.updated"   # evita i lavori da primo avvio (ldconfig, catalogo dei registri)
   : > "$R/etc/machine-id"; rm -rf "$R"/var/lib/apt/lists/* "$R"/var/log/*.log "$R"/root/.cache

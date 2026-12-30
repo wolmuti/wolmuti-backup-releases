@@ -33,7 +33,7 @@ const firmato = (f) => ({ file: N + f, sig: readFileSync(`${cartella}/${N}${f}.s
 const DESCRIZIONI = JSON.parse(readFileSync(new URL("../lingue/sito.json", import.meta.url)));
 const voce = {
   nome: "Wolmuti Backup", nome_en: "Wolmuti Backup", versione: v, data: new Date().toISOString().slice(0, 10), repo: "wolmuti/wolmuti-backup-releases", tag: `v${v}`,
-  pagina: "https://wolmuti.com/it/universal-backup/", youtube_it: "", youtube_en: "", demo: true,
+  pagina: "https://wolmuti.com/it/wolmuti-backup/", youtube_it: "", youtube_en: "", demo: true,
   ...Object.fromEntries(LINGUE.map((l) => [`descrizione_${l}`, DESCRIZIONI[l]])),
   file,
   aggiornamento: {

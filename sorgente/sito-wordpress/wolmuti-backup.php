@@ -3,6 +3,7 @@
  * Wolmuti Backup su wolmuti.com. Si usa con Code Snippets («Esegui ovunque») insieme allo snippet «wolmuti Software».
  *   - [universal_backup_iso lang="it|en|fr|pt|es"]: scarica la ISO avviabile, che nel repository è divisa in parti.
  *   - nelle pagine in francese, portoghese e spagnolo mette i testi di quelle lingue scritti nella voce (descrizione_fr, file[].fr…);
+ *   - gli indirizzi delle pagine col vecchio nome portano a quelle nuove;
  *   - https://wolmuti.com/demo/wolmuti-backup/: la demo, cioè l'interfaccia vera del programma con dati inventati.
  * Versione, file e repository si leggono dalla voce «universal-backup» di Software wolmuti.
  */
@@ -32,6 +33,19 @@ function wolmuti_wb_testi($lingua) {
 	];
 	return $t[$lingua] ?? $t['en'];
 }
+
+/* Gli indirizzi col vecchio nome (/it/universal-backup/, /en/universal-backup-en/…) portano alla pagina nuova. */
+add_action('template_redirect', function () {
+	$via = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+	if (!preg_match('~^/(?:(?:it|en|fr|pt|es)/)?universal-backup(-(?:en|fr|pt|es))?/?$~', $via, $m)) {
+		return;
+	}
+	$p = get_page_by_path('wolmuti-backup' . ($m[1] ?? ''));
+	if ($p && $p->post_status === 'publish') {
+		wp_safe_redirect(get_permalink($p), 301);
+		exit;
+	}
+}, 0);
 
 /* La demo: i file stanno nel repository, in v<versione>/demo/, e il sito li serve da qui con una copia locale. */
 add_action('init', function () {

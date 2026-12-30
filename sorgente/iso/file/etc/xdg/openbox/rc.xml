@@ -6,5 +6,5 @@
   <context name="Titlebar"><mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind><mousebind button="Left" action="Drag"><action name="Move"/></mousebind><mousebind button="Left" action="DoubleClick"><action name="ToggleMaximize"/></mousebind></context>
   <context name="Close"><mousebind button="Left" action="Click"><action name="Close"/></mousebind></context><context name="Maximize"><mousebind button="Left" action="Click"><action name="ToggleMaximize"/></mousebind></context><context name="Iconify"><mousebind button="Left" action="Click"><action name="Iconify"/></mousebind></context></mouse>
   <keyboard><keybind key="A-Tab"><action name="NextWindow"/></keybind></keyboard>
-  <applications><application title="Universal Backup*"><maximized>yes</maximized></application></applications>
+  <applications><application title="Wolmuti Backup*"><maximized>yes</maximized></application></applications>
 </openbox_config>
