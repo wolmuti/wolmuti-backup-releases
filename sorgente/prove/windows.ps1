@@ -33,7 +33,7 @@ Aspetta "il servizio della versione precedente è attivo" { (Get-Service Univers
 
 # Come fa l'aggiornamento dall'interno del programma.
 Prova "l'aggiornamento finisce bene" ((Installa $Nuovo "/P /UPDATE") -eq 0)
-Prova "il programma nuovo è al suo posto" (Test-Path "$PN\universal-backup.exe")
+Prova "il programma nuovo è al suo posto" (Test-Path "$PN\wolmuti-backup.exe")
 Prova "quello vecchio non c'è più" (-not (Test-Path "$PV\universal-backup.exe") -and -not (Test-Path "$KD\Universal Backup"))
 Prova "una sola voce tra i programmi, col nome nuovo" (Test-Path "$KD\Wolmuti Backup")
 Prova "nessun collegamento vecchio" (-not (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Universal Backup.lnk") -and -not (Test-Path "$env:PUBLIC\Desktop\Universal Backup.lnk"))
@@ -41,33 +41,33 @@ Prova "collegamento nuovo nel menu Start" (Test-Path "$env:ProgramData\Microsoft
 Aspetta "il servizio è attivo e usa il programma nuovo" { $s = Get-CimInstance Win32_Service -Filter "Name='UniversalBackup'"; $s.State -eq "Running" -and $s.PathName -like "*Wolmuti Backup*" }
 Prova "impostazioni e backup conservati" ((Get-Content -Raw "$D\impostazioni.json") -match "Prova")
 Scrivi "$W\dati\nuovo.txt" "nuovo"
-Start-Process "$PN\universal-backup.exe" -ArgumentList "--esegui", "Prova" -Wait
+Start-Process "$PN\wolmuti-backup.exe" -ArgumentList "--esegui", "Prova" -Wait
 Prova "backup dopo l'aggiornamento, con le condizioni ancora da riaccettare" ((Riusciti) -eq 2)
 & $Motore ripristina $Arch "$W\ripristino"
 $r = Get-ChildItem -Recurse -File "$W\ripristino"
 Prova "file ripristinati" ($r.Count -eq 3 -and (Get-Content ($r | Where-Object Name -eq "nuovo.txt").FullName) -eq "nuovo")
 
-Start-Process "$PN\universal-backup.exe"
-Aspetta "la finestra si apre" { Get-Process universal-backup -EA 0 | Where-Object MainWindowTitle -like "Wolmuti Backup*" }
+Start-Process "$PN\wolmuti-backup.exe"
+Aspetta "la finestra si apre" { Get-Process wolmuti-backup -EA 0 | Where-Object MainWindowTitle -like "Wolmuti Backup*" }
 Start-Sleep 10; Foto "condizioni"
 Prova "avvio automatico verso il programma nuovo" ((Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run")."Universal Backup" -like "*Wolmuti Backup*")
-Get-Process universal-backup | Where-Object MainWindowTitle | Stop-Process -Force; Start-Sleep 2
+Get-Process wolmuti-backup | Where-Object MainWindowTitle | Stop-Process -Force; Start-Sleep 2
 $j = Get-Content -Raw -Encoding utf8 "$D\impostazioni.json" | ConvertFrom-Json; $j.condizioni = 2; Scrivi "$D\impostazioni.json" ($j | ConvertTo-Json -Depth 8)
-Start-Process "$PN\universal-backup.exe"; Start-Sleep 12; Foto "inizio"
-Get-Process universal-backup | Where-Object MainWindowTitle | Stop-Process -Force
+Start-Process "$PN\wolmuti-backup.exe"; Start-Sleep 12; Foto "inizio"
+Get-Process wolmuti-backup | Where-Object MainWindowTitle | Stop-Process -Force
 
 Copy-Item $Portatile "$W\Wolmuti Backup portable.exe"
 $p = Start-Process "$W\Wolmuti Backup portable.exe" -ArgumentList "--versione" -Wait -PassThru
 Prova "la versione portatile parte" ($p.ExitCode -eq 0)
-$p = Start-Process "$PN\universal-backup.exe" -ArgumentList "--esegui", "Inesistente" -Wait -PassThru
+$p = Start-Process "$PN\wolmuti-backup.exe" -ArgumentList "--esegui", "Inesistente" -Wait -PassThru
 Prova "un backup che non esiste dà errore" ($p.ExitCode -ne 0)
 
 Prova "disinstallazione che tiene i dati" ((Installa "$PN\uninstall.exe" "/S") -eq 0)
-Aspetta "programma e servizio tolti" { -not (Test-Path "$PN\universal-backup.exe") -and -not (Get-Service UniversalBackup -EA 0) }
+Aspetta "programma e servizio tolti" { -not (Test-Path "$PN\wolmuti-backup.exe") -and -not (Get-Service UniversalBackup -EA 0) }
 Prova "impostazioni ancora lì" (Test-Path "$D\impostazioni.json")
-Prova "nuova installazione" ((Installa $Nuovo "/S") -eq 0 -and (Test-Path "$PN\universal-backup.exe"))
+Prova "nuova installazione" ((Installa $Nuovo "/S") -eq 0 -and (Test-Path "$PN\wolmuti-backup.exe"))
 Prova "disinstallazione che cancella anche i dati" ((Installa "$PN\uninstall.exe" "/S /DELETEAPPDATA") -eq 0)
-Aspetta "dati del programma cancellati" { -not (Test-Path $D) -and -not (Test-Path "$PN\universal-backup.exe") }
+Aspetta "dati del programma cancellati" { -not (Test-Path $D) -and -not (Test-Path "$PN\wolmuti-backup.exe") }
 Prova "i backup restano" (Test-Path $Arch)
 if (Test-Path "$D\universal-backup.log") { Get-Content -Tail 20 "$D\universal-backup.log" }
 exit $script:KO

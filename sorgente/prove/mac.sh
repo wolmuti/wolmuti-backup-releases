@@ -5,7 +5,7 @@
 # Attenzione: sostituisce l'app installata e i dati di Universal Backup di questo utente.
 set -u
 APP=$1; FOTO=$2; MOTORE=$3; mkdir -p "$FOTO"; KO=0
-D="$HOME/Library/Application Support/Universal Backup"; P="/Applications/Wolmuti Backup.app"; X="$P/Contents/MacOS/universal-backup"
+D="$HOME/Library/Application Support/Universal Backup"; P="/Applications/Wolmuti Backup.app"; X="$P/Contents/MacOS/wolmuti-backup"
 W=$HOME/ub-prova; A=$W/backup
 ok() { echo "OK   $1"; }; ko() { echo "KO   $1"; KO=1; }
 prova() { local n=$1; shift; if "$@"; then ok "$n"; else ko "$n"; fi; }
@@ -50,15 +50,15 @@ prova "file della chiave leggibile solo dall'utente" test "$(stat -f %Lp "$D/seg
 osascript -e 'tell application "System Events" to tell (first process whose bundle identifier is "com.wolmuti.universalbackup" and background only is false) to click (first button of window 1 whose subrole is "AXCloseButton")'
 sleep 3; foto 2-dopo-la-X
 aspetta "con la X la finestra si chiude" senza_finestra
-prova "con la X il programma resta attivo" pgrep -f "MacOS/universal-backup$"
+prova "con la X il programma resta attivo" pgrep -f "MacOS/wolmuti-backup$"
 open "$P"; aspetta "la finestra si riapre" con_finestra; sleep 3; foto 3-riaperta
 
-pkill -f "MacOS/universal-backup$"; sleep 2
-prova "il servizio continua a programma chiuso" pgrep -f "universal-backup --ciclo"
-pkill -9 -f "universal-backup --ciclo"; sleep 2
-aspetta "il servizio riparte da solo" pgrep -f "universal-backup --ciclo"
+pkill -f "MacOS/wolmuti-backup$"; sleep 2
+prova "il servizio continua a programma chiuso" pgrep -f "wolmuti-backup --ciclo"
+pkill -9 -f "wolmuti-backup --ciclo"; sleep 2
+aspetta "il servizio riparte da solo" pgrep -f "wolmuti-backup --ciclo"
 "$X" --nascosto & sleep 6; prova "all'accesso parte senza finestra" senza_finestra; foto 4-solo-icona
-pkill -f "universal-backup --nascosto"
+pkill -f "wolmuti-backup --nascosto"
 tail -30 "$D"/*.log 2> /dev/null
 launchctl unload "$HOME/Library/LaunchAgents/com.wolmuti.universalbackup.plist"; chflags -R nouchg "$A"; chmod -R u+w "$A"; rm -rf "$W" "$D"
 exit $KO

@@ -11,5 +11,5 @@ mkdir -p /media ~/.config/gtk-3.0; echo "file:///media $(ub-testo Dischi Drives 
 exec dbus-run-session -- bash -c '
   xset s off -dpms; xsetroot -solid "#0f2a43"
   openbox & tint2 & nm-applet & ub-dischi &
-  while true; do universal-backup; zenity --question --title "Wolmuti Backup" --icon-name=dialog-question \
+  while true; do wolmuti-backup; zenity --question --title "Wolmuti Backup" --icon-name=dialog-question \
     --text "$(ub-testo "Hai chiuso Wolmuti Backup." "You closed Wolmuti Backup." "Vous avez fermé Wolmuti Backup." "Fechou o Wolmuti Backup." "Has cerrado Wolmuti Backup.")" --ok-label "$(ub-testo Riapri Reopen Rouvrir Reabrir "Volver a abrir")" --cancel-label "$(ub-testo "Usa gli altri strumenti" "Use the other tools" "Utiliser les autres outils" "Usar as outras ferramentas" "Usar las otras herramientas")" || { while ! [ -e /run/ub-riapri ]; do sleep 1; done; }; rm -f /run/ub-riapri; done'

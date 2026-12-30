@@ -4635,36 +4635,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc"
 
 [[package]]
-name = "universal-backup"
-version = "0.1.0-beta.5"
-dependencies = [
- "aes-gcm",
- "base64 0.22.1",
- "blake3",
- "chrono",
- "gethostname",
- "lettre",
- "libc",
- "motore",
- "notify-rust",
- "rand",
- "reqwest",
- "self-replace",
- "serde",
- "serde_json",
- "sys-locale",
- "tauri",
- "tauri-build",
- "tauri-plugin-dialog",
- "tauri-plugin-opener",
- "tauri-plugin-updater",
- "tempfile",
- "windows-service",
- "windows-sys 0.61.2",
- "winreg",
-]
-
-[[package]]
 name = "universal-hash"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5272,6 +5242,36 @@ name = "wit-bindgen"
 version = "0.57.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "1ebf944e87a7c253233ad6766e082e3cd714b5d03812acc24c318f549614536e"
+
+[[package]]
+name = "wolmuti-backup"
+version = "0.1.0-beta.5"
+dependencies = [
+ "aes-gcm",
+ "base64 0.22.1",
+ "blake3",
+ "chrono",
+ "gethostname",
+ "lettre",
+ "libc",
+ "motore",
+ "notify-rust",
+ "rand",
+ "reqwest",
+ "self-replace",
+ "serde",
+ "serde_json",
+ "sys-locale",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tauri-plugin-opener",
+ "tauri-plugin-updater",
+ "tempfile",
+ "windows-service",
+ "windows-sys 0.61.2",
+ "winreg",
+]
 
 [[package]]
 name = "writeable"

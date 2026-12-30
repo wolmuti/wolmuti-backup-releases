@@ -58,8 +58,8 @@ jobs:
       - name: Prepara i file
         run: |
           V=$(node -p "require('./package.json').version"); R=src-tauri/target/${{ matrix.target }}/release; U=../uscita; N=WolmutiBackup_${V}_Windows_${{ matrix.nome }}; mkdir -p $U z
-          cp $R/bundle/nsis/*-setup.exe $U/${N}_setup.exe; cp $R/universal-backup.exe $U/${N}_portable.exe
-          cp $R/universal-backup.exe "z/Wolmuti Backup portable.exe"; cp legal/LICENZA-LICENSE.txt public/THIRD-PARTY.txt z/
+          cp $R/bundle/nsis/*-setup.exe $U/${N}_setup.exe; cp $R/wolmuti-backup.exe $U/${N}_portable.exe
+          cp $R/wolmuti-backup.exe "z/Wolmuti Backup portable.exe"; cp legal/LICENZA-LICENSE.txt public/THIRD-PARTY.txt z/
           (cd z && 7z a -tzip ../$U/${N}_portable.zip . > /dev/null); ls -l $U
       - name: Prova del programma
         shell: pwsh

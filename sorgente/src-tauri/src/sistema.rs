@@ -261,7 +261,7 @@ pub fn avvio_automatico(attivo: bool, exe: &Path) -> Esito<()> {
             let _ = std::fs::remove_file(p);
             return Ok(());
         }
-        let testo = format!("[Desktop Entry]\nType=Application\nName=Wolmuti Backup\nExec={} --nascosto\nIcon=universal-backup\nX-GNOME-Autostart-enabled=true\n", virgolette(&exe.display().to_string()).replace("$$", "\\$"));
+        let testo = format!("[Desktop Entry]\nType=Application\nName=Wolmuti Backup\nExec={} --nascosto\nIcon=wolmuti-backup\nX-GNOME-Autostart-enabled=true\n", virgolette(&exe.display().to_string()).replace("$$", "\\$"));
         std::fs::create_dir_all(p.parent().unwrap()).and_then(|_| std::fs::write(&p, testo)).map_err(|e| e.to_string())
     }
     #[cfg(target_os = "macos")]

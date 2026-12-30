@@ -33,7 +33,7 @@ fn copia_programma(dir: &Path) -> Esito<String> {
         esegui(comando("ditto").arg(app).arg(dir.join("Wolmuti Backup.app")))?;
         return Ok("Wolmuti Backup.app".into());
     }
-    let nome = if cfg!(windows) { "Wolmuti Backup portable.exe" } else if std::env::var_os("APPIMAGE").is_some() { "Wolmuti Backup portable.AppImage" } else { "universal-backup-portable" };
+    let nome = if cfg!(windows) { "Wolmuti Backup portable.exe" } else if std::env::var_os("APPIMAGE").is_some() { "Wolmuti Backup portable.AppImage" } else { "wolmuti-backup-portable" };
     fs::copy(&e, dir.join(nome)).map_err(|x| x.to_string())?;
     // Libreria che serve alla finestra su Windows, quando sta accanto al programma.
     if let Some(dll) = e.parent().map(|c| c.join("WebView2Loader.dll")).filter(|d| d.is_file()) {
