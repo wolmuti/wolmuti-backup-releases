@@ -1,11 +1,11 @@
 #!/bin/bash
 # Prova del programma su un Mac vero (o su un Mac di GitHub Actions): finestra, X, servizio, backup, blocco dei file.
-# Uso: prove/mac.sh "/percorso/Universal Backup.app" cartella-delle-schermate programma-di-prova
+# Uso: prove/mac.sh "/percorso/Wolmuti Backup.app" cartella-delle-schermate programma-di-prova
 # Il programma di prova si compila con: cargo build -p motore --example archivio
 # Attenzione: sostituisce l'app installata e i dati di Universal Backup di questo utente.
 set -u
 APP=$1; FOTO=$2; MOTORE=$3; mkdir -p "$FOTO"; KO=0
-D="$HOME/Library/Application Support/Universal Backup"; P="/Applications/Universal Backup.app"; X="$P/Contents/MacOS/universal-backup"
+D="$HOME/Library/Application Support/Universal Backup"; P="/Applications/Wolmuti Backup.app"; X="$P/Contents/MacOS/universal-backup"
 W=$HOME/ub-prova; A=$W/backup
 ok() { echo "OK   $1"; }; ko() { echo "KO   $1"; KO=1; }
 prova() { local n=$1; shift; if "$@"; then ok "$n"; else ko "$n"; fi; }
@@ -17,6 +17,7 @@ senza_finestra() { [ "$(finestre)" = 0 ]; }
 
 sw_vers; uname -m
 launchctl unload "$HOME/Library/LaunchAgents/com.wolmuti.universalbackup.plist" 2> /dev/null
+rm -rf "/Applications/Universal Backup.app"
 rm -rf "$P" "$D" "$W"; ditto "$APP" "$P"; mkdir -p "$D" "$W/dati/sotto" "$A"
 codesign --verify --deep --strict "$P" && ok "firma ad hoc integra" || ko "firma ad hoc integra"
 prova "Intel e Apple Silicon" lipo "$X" -verify_arch x86_64 arm64
@@ -27,13 +28,15 @@ ARCH=$("$MOTORE" crea "$A" "$(scutil --get ComputerName)" Prova) || ko "archivio
 
 # Condizioni già accettate e statistiche spente: la prova non invia nulla a wolmuti.com.
 cat > "$D/impostazioni.json" <<J
-{"condizioni":1,"lingua":"it","ultima_versione":"$("$X" --versione)","statistiche_installazione":false,"statistiche_uso":false,"pianificatore":true,
+{"condizioni":1,"lingua":"it","ultima_versione":"$("$X" --versione)","statistiche_installazione":false,"statistiche_uso":false,"pianificatore":true,"smtp":{"attivo":false,"utente":"prova","password_salvata":true},
 "lavori":[{"id":"prova","nome":"Prova","sorgenti":["$W/dati"],"esclusioni":[".DS_Store"],"destinazione":"$A","tipo":"incrementale","full_ogni":14,"conserva":3,"cifrato":false,
 "immutabile":1,"compressione":1,"verifica":true,"notifica":"sempre","creato":"2026-01-01T00:00:00+00:00",
 "pianificazione":{"attiva":true,"frequenza":"oraria","ora":"21:00","giorni":[1],"giorno_mese":1,"ogni_ore":1,"ogni_minuti":5}}]}
 J
+printf '{"valori":{"smtp":"%s"}}' "$(printf parola-di-prova | base64)" > "$D/segreti.json"
 open "$P"
 aspetta "la finestra si apre" con_finestra; sleep 8; foto 1-finestra
+grep -q "$(printf parola-di-prova | base64)" "$D/segreti.json" && ko "password salvata cifrata" || ok "password salvata cifrata"
 aspetta "il servizio è registrato" launchctl list com.wolmuti.universalbackup
 aspetta "backup eseguito" grep -q '"operazione": *"backup"' "$D/cronologia.json"
 cat "$D/cronologia.json"; find "$A" -maxdepth 5
@@ -43,6 +46,7 @@ diff -r "$W/dati" "$W/ripristino$W/dati" && [ "$(readlink "$W/ripristino$W/dati/
 F=$(find "$A" -name punto.json | head -1)
 if [ -n "$F" ] && ! rm -f "$F" 2> /dev/null && [ -e "$F" ]; then ok "backup immutabile bloccato"; else ko "backup immutabile bloccato"; fi
 
+prova "file della chiave leggibile solo dall'utente" test "$(stat -f %Lp "$D/segreti.sale" 2> /dev/null)" = 600
 osascript -e 'tell application "System Events" to tell (first process whose bundle identifier is "com.wolmuti.universalbackup" and background only is false) to click (first button of window 1 whose subrole is "AXCloseButton")'
 sleep 3; foto 2-dopo-la-X
 aspetta "con la X la finestra si chiude" senza_finestra

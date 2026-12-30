@@ -113,7 +113,7 @@ tr:last-child td { border-bottom: none; }
 .blocks i { width: 16px; background: var(--link); border-radius: 2px; opacity: .55; } .blocks i:first-child { opacity: 1; }
 .list { list-style: none; margin: 0; padding: 0; }
 .list li { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--linea); }
-.list li span { flex: 1; }
+.list li > span:first-child { flex: 1; }
 .days { display: flex; gap: 5px; }
 .days { flex-wrap: wrap; } .days button { min-width: 42px; padding: 6px 4px; } .days button.on, .seg button.on { background: var(--scelta); border-color: var(--link); box-shadow: inset 0 0 0 1px var(--link); }
 .seg { display: inline-flex; flex-wrap: wrap; } .seg button { border-radius: 0; margin-left: -1px; } .seg button:first-child { border-radius: 7px 0 0 7px; } .seg button:last-child { border-radius: 0 7px 7px 0; }
@@ -166,3 +166,4 @@ dialog.conferma::backdrop { background: rgb(8 22 41 / .6); } dialog.conferma p {
   .sidebar nav { padding: 8px 7px; } main { padding: 18px 16px; } .types { grid-template-columns: 1fr; } .job { grid-template-columns: 1fr; } .video { aspect-ratio: auto; padding: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+::placeholder { color: var(--testo2); opacity: 1; }

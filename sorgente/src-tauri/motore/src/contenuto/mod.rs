@@ -418,7 +418,7 @@ impl Contenuto {
             let formato = match tipo {
                 Tipo::Ntfs => "NTFS", Tipo::Ext => "ext4", Tipo::Fat => "FAT", Tipo::Exfat => "exFAT", Tipo::BitLocker => "BitLocker", Tipo::Luks => "LUKS", Tipo::Altro(x) => x, Tipo::Sconosciuto => "",
             };
-            let numero = trv("sistema.partizione", &[&n + 1]);
+            let numero = trv("sistema.partizione", &[&(n + 1)]);
             let nome = [numero.as_str(), etichetta.trim(), formato].into_iter().filter(|x| !x.is_empty()).collect::<Vec<_>>().join(" · ");
             c.parti.push(Parte { inizio, byte: lungo, tipo, nome });
         }

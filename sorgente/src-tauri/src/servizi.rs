@@ -119,12 +119,12 @@ pub struct Testo {
 
 pub fn componi(s: &Segnalazione) -> Testo {
     let log = if s.includi_log { format!("\n\n----- LOG -----\n{}", coda_log()) } else { String::new() };
+    let tipo = match s.tipo.as_str() { "problema" => tr("servizi.problema"), "idea" => tr("servizi.idea"), _ => tr("servizi.opinione") };
+    let versione = format!("{VERSIONE} (beta{})", if dati::portatile() { ", portable" } else { "" });
+    let sistema = format!("{} {}", os(), std::env::consts::ARCH);
     Testo {
-        oggetto: format!("[Universal Backup {VERSIONE} BETA] {}", s.tipo),
-        testo: format!(
-            "Tipo: {}\nNome: {}\nEmail di risposta: {}\nVersione: {VERSIONE} (beta{})\nSistema: {} {}\nLingua: {}\n\n{}{log}",
-            s.tipo, s.nome, s.email, if dati::portatile() { ", portatile" } else { "" }, os(), std::env::consts::ARCH, corrente(), s.messaggio.trim()
-        ),
+        oggetto: format!("[Wolmuti Backup {VERSIONE} BETA] {tipo}"),
+        testo: trv("servizi.testo_segnalazione", &[&tipo, &s.nome, &s.email, &versione, &sistema, &corrente(), &s.messaggio.trim()]) + &log,
     }
 }
 

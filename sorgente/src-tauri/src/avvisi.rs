@@ -10,14 +10,14 @@ const MAX_RIGHE: usize = 40;
 
 fn spedisci(s: &Smtp, oggetto: &str, righe: &[String]) -> Esito<()> {
     let indirizzo = |x: &str| x.trim().parse::<Mailbox>().map_err(|_| trv("avvisi.indirizzo_email_non_valido", &[&x]));
-    let mut m = Message::builder().from(Mailbox::new(Some("Universal Backup".into()), indirizzo(&s.mittente)?.email)).subject(oggetto);
+    let mut m = Message::builder().from(Mailbox::new(Some("Wolmuti Backup".into()), indirizzo(&s.mittente)?.email)).subject(oggetto);
     for d in s.destinatari.split([',', ';']).filter(|d| !d.trim().is_empty()) {
         m = m.to(indirizzo(d)?);
     }
-    let piede = format!("Universal Backup {VERSIONE} BETA · by wolmuti · wolmuti.com");
+    let piede = format!("Wolmuti Backup {VERSIONE} BETA · wolmuti.com");
     let html = |x: &str| x.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
     let corpo = format!(
-        "<div style=\"font-family:sans-serif;color:#13233a;max-width:640px\"><h2 style=\"background:#cfe8ff;color:#0b1f3a;padding:16px 20px;border-radius:14px;font-size:18px\">{}</h2>{}<p style=\"color:#5c6b80;font-size:12px\">{piede}</p></div>",
+        "<div style=\"font-family:Inter,Arial,sans-serif;color:#0B1F3A;max-width:640px\"><h2 style=\"background:#0B1F3A;color:#FFFFFF;padding:16px 20px;border-radius:12px;font-size:18px\">{}</h2>{}<p style=\"color:#4F5B70;font-size:12px\">{piede}</p></div>",
         html(oggetto),
         righe.iter().map(|r| format!("<p style=\"margin:4px 0\">{}</p>", if r.is_empty() { "&nbsp;".into() } else { html(r) })).collect::<String>()
     );
@@ -62,7 +62,7 @@ fn dim(b: u64) -> String {
         i += 1;
     }
     let n = format!("{x:.*}", if i > 1 { 1 } else { 0 });
-    format!("{} {}", if motore::lingua::corrente() == "it" { n.replace('.', ",") } else { n }, ["B", "KB", "MB", "GB", "TB"][i])
+    format!("{} {}", if motore::lingua::corrente() != "en" { n.replace('.', ",") } else { n }, ["B", "KB", "MB", "GB", "TB"][i])
 }
 
 fn testo(e: &Esecuzione, prossimo: Option<String>) -> (String, Vec<String>) {
@@ -80,7 +80,7 @@ fn testo(e: &Esecuzione, prossimo: Option<String>) -> (String, Vec<String>) {
     };
     let pc = crate::sistema::computer();
     let mut r = vec![
-        format!("Computer: {pc}"),
+        format!("{}: {pc}", tr("avvisi.computer")),
         format!("Backup: {} {}", e.nome, if tipo.is_empty() { String::new() } else { format!("({tipo})") }),
         format!("{}: {esito}", tr("avvisi.esito")),
         format!("{}: {}", tr("avvisi.inizio"), e.inizio.format("%d/%m/%Y %H:%M")),
@@ -96,7 +96,7 @@ fn testo(e: &Esecuzione, prossimo: Option<String>) -> (String, Vec<String>) {
         r.push(String::new());
         r.extend(e.messaggi.iter().take(MAX_RIGHE).cloned());
         if e.messaggi.len() > MAX_RIGHE {
-            r.push(trv("avvisi.e_altri_avvisi_vedi_la", &[&e.messaggi.len() - MAX_RIGHE]));
+            r.push(trv("avvisi.e_altri_avvisi_vedi_la", &[&(e.messaggi.len() - MAX_RIGHE)]));
         }
     }
     (format!("[{pc}] Backup {} {esito}", e.nome), r)
@@ -107,7 +107,7 @@ pub fn mostra(titolo: &str, corpo: &str) {
     // Senza, macOS attribuisce l'avviso al Finder.
     #[cfg(target_os = "macos")]
     let _ = notify_rust::set_application("com.wolmuti.universalbackup");
-    let _ = notify_rust::Notification::new().appname("Universal Backup").summary(titolo).body(corpo).show();
+    let _ = notify_rust::Notification::new().appname("Wolmuti Backup").summary(titolo).body(corpo).show();
 }
 
 /// Il programma aperto mostra l'esito dei backup finiti dopo `da`, chiunque li abbia eseguiti. Restituisce il nuovo limite.

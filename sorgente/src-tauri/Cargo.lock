@@ -4655,8 +4655,9 @@ checksum = "8d309bcbf7a8c8c9b320728bfe9b8c49c0f177e26fd5bff47528db4cb7df8ddc"
 
 [[package]]
 name = "universal-backup"
-version = "0.1.0-beta.4"
+version = "0.1.0-beta.5"
 dependencies = [
+ "aes-gcm",
  "base64 0.22.1",
  "blake3",
  "chrono",

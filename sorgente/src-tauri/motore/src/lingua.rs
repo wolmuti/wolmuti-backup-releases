@@ -34,16 +34,24 @@ pub fn corrente() -> &'static str {
 
 /// Testo nella lingua attiva.
 pub fn tr(chiave: &str) -> String {
-    let i = CORRENTE.load(Ordering::Relaxed);
+    testo(corrente(), chiave)
+}
+
+/// Testo in una lingua precisa.
+pub fn testo(lingua: &str, chiave: &str) -> String {
+    let i = LINGUE.iter().position(|x| x.0 == lingua).unwrap_or(INGLESE);
     let testi = TESTI[i].get_or_init(|| serde_json::from_str(LINGUE[i].1).unwrap_or_default());
     testi.get(chiave).cloned().unwrap_or_else(|| chiave.into())
 }
 
 /// Come `tr`, con i valori al posto di {0}, {1}…
 pub fn trv(chiave: &str, valori: &[&dyn Display]) -> String {
-    let t = tr(chiave);
-    let (mut fuori, mut resto) = (String::with_capacity(t.len() + 32), t.as_str());
-    // Un passaggio solo: un valore che contiene "{0}" (per esempio il nome di un file) resta com'è.
+    riempi(&tr(chiave), valori)
+}
+
+/// Un passaggio solo: un valore che contiene "{0}" (per esempio il nome di un file) resta com'è.
+pub fn riempi(t: &str, valori: &[&dyn Display]) -> String {
+    let (mut fuori, mut resto) = (String::with_capacity(t.len() + 32), t);
     while let Some(a) = resto.find('{') {
         fuori += &resto[..a];
         resto = &resto[a..];
@@ -101,7 +109,7 @@ mod prove {
         for k in base.keys() {
             assert!(codice.contains(&format!("\"{k}\"")), "{k} non è usata");
         }
-        for pezzo in ["tr(\"", "trv(\""] {
+        for pezzo in ["tr(\"", "trv(\"", "testo(x, \""] {
             for x in codice.split(pezzo).skip(1) {
                 let k = x.split('"').next().unwrap();
                 assert!(!k.contains('.') || base.contains_key(k), "manca {k}");
@@ -113,6 +121,6 @@ mod prove {
     fn valori() {
         assert_eq!(vicina("pt-BR"), "pt");
         assert_eq!(vicina("de_DE"), "en");
-        assert_eq!(trv("{0} e {1}, {x}", &[&"{1}", &2]), "{1} e 2, {x}");
+        assert_eq!(riempi("{0} e {1}, {x}", &[&"{1}", &2]), "{1} e 2, {x}");
     }
 }

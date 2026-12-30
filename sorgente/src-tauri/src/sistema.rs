@@ -12,6 +12,21 @@ const OGNI_MINUTI: u32 = 10;
 
 /// Fa parte del percorso dei backup, quindi non deve cambiare. Su macOS il nome di rete dipende dalla rete a cui si è
 /// collegati: si usa quello scelto in Impostazioni di Sistema.
+/// Codice fisso di questo computer: lega qui le password salvate. Non esce mai dal programma.
+#[cfg(not(windows))]
+pub fn id_computer() -> String {
+    static ID: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    ID.get_or_init(|| {
+        if cfg!(target_os = "macos") {
+            let o = esegui(comando("ioreg").args(["-rd1", "-c", "IOPlatformExpertDevice"])).unwrap_or_default();
+            o.lines().find(|r| r.contains("IOPlatformUUID")).and_then(|r| r.split('"').nth(3)).unwrap_or_default().to_string()
+        } else {
+            std::fs::read_to_string("/etc/machine-id").unwrap_or_default().trim().to_string()
+        }
+    })
+    .clone()
+}
+
 pub fn computer() -> String {
     #[cfg(target_os = "macos")]
     {
@@ -91,7 +106,7 @@ fn attivita_windows(exe: &Path, amministratore: bool) -> String {
     format!(
         r#"<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
-  <RegistrationInfo><Author>wolmuti</Author><Description>Universal Backup: esegue i backup pianificati</Description></RegistrationInfo>
+  <RegistrationInfo><Author>wolmuti</Author><Description>Wolmuti Backup: esegue i backup pianificati</Description></RegistrationInfo>
   <Triggers><TimeTrigger><Repetition><Interval>PT{OGNI_MINUTI}M</Interval></Repetition><StartBoundary>2026-01-01T00:00:00</StartBoundary><Enabled>true</Enabled></TimeTrigger></Triggers>
   <Principals><Principal id="Author"><LogonType>InteractiveToken</LogonType><RunLevel>{}</RunLevel></Principal></Principals>
   <Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><StartWhenAvailable>true</StartWhenAvailable><ExecutionTimeLimit>PT0S</ExecutionTimeLimit><Enabled>true</Enabled></Settings>
@@ -132,7 +147,7 @@ fn unita_systemd(exe: &Path, dati: Option<&Path>) -> String {
         Some(d) => (format!("Environment={}\n", virgolette(&format!("UNIVERSAL_BACKUP_DATI={}", d.display()))), "multi-user.target"),
         None => (String::new(), "default.target"),
     };
-    format!("[Unit]\nDescription=Universal Backup by wolmuti\n\n[Service]\nExecStart={e} --ciclo\n{ambiente}Restart=always\nRestartSec=30\nTimeoutStopSec=40\nNice=10\n\n[Install]\nWantedBy={quando}\n")
+    format!("[Unit]\nDescription=Wolmuti Backup\n\n[Service]\nExecStart={e} --ciclo\n{ambiente}Restart=always\nRestartSec=30\nTimeoutStopSec=40\nNice=10\n\n[Install]\nWantedBy={quando}\n")
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -210,7 +225,7 @@ pub fn servizio(attivo: bool, exe: &Path) -> Esito<()> {
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub fn posto_fisso(exe: &Path) -> Esito<()> {
     let p = exe.to_string_lossy();
-    if cfg!(target_os = "macos") && (p.contains("/AppTranslocation/") || p.starts_with("/Volumes/Universal Backup")) {
+    if cfg!(target_os = "macos") && (p.contains("/AppTranslocation/") || p.starts_with("/Volumes/Wolmuti Backup")) {
         return Err(tr("sistema.sposta_prima_universal_backup_nella"));
     }
     Ok(())
@@ -246,7 +261,7 @@ pub fn avvio_automatico(attivo: bool, exe: &Path) -> Esito<()> {
             let _ = std::fs::remove_file(p);
             return Ok(());
         }
-        let testo = format!("[Desktop Entry]\nType=Application\nName=Universal Backup\nExec={} --nascosto\nIcon=universal-backup\nX-GNOME-Autostart-enabled=true\n", virgolette(&exe.display().to_string()).replace("$$", "\\$"));
+        let testo = format!("[Desktop Entry]\nType=Application\nName=Wolmuti Backup\nExec={} --nascosto\nIcon=universal-backup\nX-GNOME-Autostart-enabled=true\n", virgolette(&exe.display().to_string()).replace("$$", "\\$"));
         std::fs::create_dir_all(p.parent().unwrap()).and_then(|_| std::fs::write(&p, testo)).map_err(|e| e.to_string())
     }
     #[cfg(target_os = "macos")]

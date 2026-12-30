@@ -398,7 +398,8 @@ pub fn avvia_immagine_windows(destinazione: String) -> Esito<()> {
 /// Esegue i backup previsti a quest'ora: quelli del servizio, oppure quelli di cui il servizio non si occupa.
 pub fn pianificati(dal_servizio: bool) {
     let Ok(c) = dati::config() else { return };
-    if c.condizioni < dati::VERSIONE_CONDIZIONI {
+    // Se le condizioni sono cambiate le chiede la finestra: intanto i backup già pianificati non si fermano.
+    if c.condizioni == 0 {
         return;
     }
     let attivo = dal_servizio || servizio::attivo();

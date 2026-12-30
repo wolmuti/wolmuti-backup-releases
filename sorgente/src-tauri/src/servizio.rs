@@ -289,7 +289,7 @@ mod win {
         }
         let m = ServiceManager::local_computer(None::<&str>, ServiceManagerAccess::CONNECT | ServiceManagerAccess::CREATE_SERVICE).map_err(testo)?;
         let info = ServiceInfo {
-            name: NOME.into(), display_name: "Universal Backup by wolmuti".into(), service_type: ServiceType::OWN_PROCESS, start_type: ServiceStartType::AutoStart,
+            name: NOME.into(), display_name: "Wolmuti Backup".into(), service_type: ServiceType::OWN_PROCESS, start_type: ServiceStartType::AutoStart,
             error_control: ServiceErrorControl::Normal, executable_path: exe, launch_arguments: vec![OsString::from("--servizio")], dependencies: vec![], account_name: None, account_password: None,
         };
         let accesso = ServiceAccess::QUERY_STATUS | ServiceAccess::START | ServiceAccess::CHANGE_CONFIG;

@@ -191,7 +191,7 @@ impl Archivio {
             chiave = Some(k);
             protezione = Some(p);
         }
-        let intestazione = Intestazione { programma: "Universal Backup by wolmuti".into(), formato: VERSIONE_FORMATO, nome: nome.into(), origine, protezione };
+        let intestazione = Intestazione { programma: "Wolmuti Backup".into(), formato: VERSIONE_FORMATO, nome: nome.into(), origine, protezione };
         scrivi_sicuro(&cartella.join("archivio.json"), &serde_json::to_vec_pretty(&intestazione).unwrap()).map_err(|e| e.to_string())?;
         Ok(Archivio { cartella: cartella.into(), intestazione, chiave })
     }
