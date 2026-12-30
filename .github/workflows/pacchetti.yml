@@ -9,7 +9,7 @@ on:
     paths: ["sorgente/**", ".github/workflows/pacchetti.yml"]
 permissions:
   contents: read
-concurrency: { group: "pacchetti-${{ github.ref }}", cancel-in-progress: true }
+concurrency: { group: "pacchetti-${{ github.sha }}", cancel-in-progress: true }   # commit diversi non si fermano a vicenda
 env:
   PRECEDENTE: 0.1.0-beta.4
 defaults:
