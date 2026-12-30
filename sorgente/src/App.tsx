@@ -61,6 +61,7 @@ function Principale() {
         </main>
         <footer>
           <span>{t("comune.versione", stato.versione)} BETA{stato.portatile ? t("comune.portatile") : ""}</span>
+          {location.search.includes("demo") && !isTauri() && <strong>{t("comune.demo")}</strong>}
           <span className="agg" role="status">
             {agg ? <><strong>{t("comune.e_disponibile_la_versione")} {agg.versione}</strong><AggiornaButton agg={agg} /></>
               : agg === null ? <>✓ {t("comune.aggiornato")}</>
