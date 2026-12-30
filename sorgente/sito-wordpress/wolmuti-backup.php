@@ -87,7 +87,19 @@ add_filter('do_shortcode_tag', function ($html, $tag, $attr) {
 			$testi['>' . esc_html($f['en']) . '<'] = '>' . esc_html($f[$l]) . '<';
 		}
 	}
-	return $testi ? strtr($html, $testi) : $html;
+	$html = strtr($html, $testi);
+	/* Il manuale nella lingua della pagina va per primo, col pulsante pieno: il modulo del sito conosce solo it ed en. */
+	return preg_replace_callback('~(?:<a class="wd-btn(?: alt)?" href="[^"]*_manual_[a-z]{2}\.pdf"[^>]*>[^<]*</a>\s*)+~', function ($m) use ($l) {
+		preg_match_all('~<a .*?</a>~s', $m[0], $v);
+		$v = str_replace('wd-btn alt', 'wd-btn', $v[0]);
+		usort($v, function ($x, $y) use ($l) {
+			return (int) (strpos($y, "_manual_$l.pdf") !== false) - (int) (strpos($x, "_manual_$l.pdf") !== false);
+		});
+		foreach ($v as $i => $x) {
+			$v[$i] = $i ? str_replace('class="wd-btn"', 'class="wd-btn alt"', $x) : $x;
+		}
+		return implode("\n", $v) . "\n";
+	}, $html);
 }, 10, 3);
 
 /* Il pulsante DEMO della pagina apre la demo vera invece delle schermate (che restano per gli altri programmi). */
