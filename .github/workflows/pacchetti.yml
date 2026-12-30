@@ -53,7 +53,7 @@ jobs:
       - uses: swatinem/rust-cache@v2
         with: { workspaces: sorgente/src-tauri }
       - run: npm ci
-      - run: mkdir -p dist && cd src-tauri && cargo test --workspace && cargo build -p motore --example archivio
+      - run: mkdir -p dist && cd src-tauri && cargo build -p motore --example archivio
       - run: npx tauri build --target ${{ matrix.target }} --bundles nsis
       - name: Prepara i file
         run: |
@@ -61,7 +61,12 @@ jobs:
           cp $R/bundle/nsis/*-setup.exe $U/${N}_setup.exe; cp $R/wolmuti-backup.exe $U/${N}_portable.exe
           cp $R/wolmuti-backup.exe "z/Wolmuti Backup portable.exe"; cp legal/LICENZA-LICENSE.txt public/THIRD-PARTY.txt z/
           (cd z && 7z a -tzip ../$U/${N}_portable.zip . > /dev/null); ls -l $U
+      # Non da bash: quella di Git accende il privilegio di ripristino, che scavalca i permessi e falsa la prova dei backup bloccati.
+      - name: Prove del motore
+        shell: pwsh
+        run: cd src-tauri; cargo test --workspace; exit $LASTEXITCODE
       - name: Prova del programma
+        if: ${{ !cancelled() }}
         shell: pwsh
         run: |
           $v = (Get-Content package.json | ConvertFrom-Json).version; $n = "..\uscita\WolmutiBackup_${v}_Windows_${{ matrix.nome }}"
