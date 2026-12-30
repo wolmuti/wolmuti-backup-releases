@@ -96,7 +96,7 @@ jobs:
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - uses: swatinem/rust-cache@v2
         with: { workspaces: sorgente/src-tauri }
-      - run: sudo apt-get update -qq && sudo apt-get install -yqq libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev patchelf file xdg-utils xvfb xdotool imagemagick clamav rpm language-pack-it > /dev/null
+      - run: sudo apt-get update -qq && sudo apt-get install -yqq libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev patchelf file xdg-utils xvfb xdotool imagemagick clamav rpm > /dev/null && sudo locale-gen it_IT.UTF-8 en_GB.UTF-8 fr_FR.UTF-8 pt_PT.UTF-8 es_ES.UTF-8 > /dev/null
       - run: npm ci
       - run: mkdir -p dist && cd src-tauri && cargo test --workspace && cargo build -p motore --example archivio
       - run: npx tauri build --bundles deb,rpm,appimage
