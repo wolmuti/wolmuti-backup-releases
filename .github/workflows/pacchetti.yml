@@ -11,7 +11,8 @@ permissions:
   contents: read
 concurrency: { group: "pacchetti-${{ github.sha }}", cancel-in-progress: true }   # commit diversi non si fermano a vicenda
 env:
-  PRECEDENTE: 0.1.0-beta.4
+  # L'ultima versione col vecchio nome: serve a provare l'aggiornamento. Non è più nel repository, si prende dalla cronologia.
+  PRECEDENTE: https://raw.githubusercontent.com/${{ github.repository }}/1fe3ebfef6278dae3acb29a33d17aa8f66e7b754/v0.1.0-beta.4/UniversalBackup_0.1.0-beta.4
 defaults:
   run: { working-directory: sorgente, shell: bash }
 jobs:
@@ -70,7 +71,9 @@ jobs:
         shell: pwsh
         run: |
           $v = (Get-Content package.json | ConvertFrom-Json).version; $n = "..\uscita\WolmutiBackup_${v}_Windows_${{ matrix.nome }}"
-          ./prove/windows.ps1 "..\v$env:PRECEDENTE\UniversalBackup_${env:PRECEDENTE}_Windows_setup.exe" "${n}_setup.exe" "${n}_portable.exe" (Resolve-Path src-tauri\target\debug\examples\archivio.exe) "$env:RUNNER_TEMP\foto"
+          $vecchio = "$env:RUNNER_TEMP\precedente.exe"; Invoke-WebRequest "${env:PRECEDENTE}_Windows_setup.exe" -OutFile $vecchio
+          if ((Get-FileHash $vecchio).Hash -ne "7881e18bd94ac3a9f097741a70b3bc0b7ffd9a2c5e63caf2419c549979d9b102") { throw "versione precedente non integra" }
+          ./prove/windows.ps1 $vecchio "${n}_setup.exe" "${n}_portable.exe" (Resolve-Path src-tauri\target\debug\examples\archivio.exe) "$env:RUNNER_TEMP\foto"
       - name: Antivirus di Windows
         if: matrix.nome == 'x64'
         shell: pwsh
@@ -112,8 +115,8 @@ jobs:
           cp $B/deb/*.deb $U/$N.deb; cp $B/rpm/*.rpm $U/$N.rpm; cp $B/appimage/*.AppImage $U/${N}_portable.AppImage; ls -l $U; dpkg -I $U/$N.deb; rpm -qp --conflicts --obsoletes $U/$N.rpm
       - name: Prova del programma
         run: |
-          V=$(node -p "require('./package.json').version"); N=../uscita/WolmutiBackup_${V}_Linux_${{ matrix.nome }}; P=../v$PRECEDENTE/UniversalBackup_${PRECEDENTE}_Linux_amd64.deb
-          [ ${{ matrix.nome }} = x64 ] || P=-
+          V=$(node -p "require('./package.json').version"); N=../uscita/WolmutiBackup_${V}_Linux_${{ matrix.nome }}; P=-
+          if [ ${{ matrix.nome }} = x64 ]; then P=$RUNNER_TEMP/precedente.deb; curl -fsSL "${PRECEDENTE}_Linux_amd64.deb" -o $P; echo "8156bdbd4c922bb6b443dc80b920cf8382d97367c54f5401cdd0a90d7be468fe  $P" | sha256sum -c; fi
           xvfb-run -a -s "-screen 0 1280x900x24" dbus-run-session -- bash prove/linux.sh "$P" $N.deb ${N}_portable.AppImage src-tauri/target/debug/examples/archivio "$RUNNER_TEMP/foto"
       - name: Antivirus
         run: sudo systemctl stop clamav-freshclam; sudo freshclam --quiet; clamscan -r --infected ../uscita
