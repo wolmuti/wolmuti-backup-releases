@@ -85,21 +85,6 @@ jobs:
         if: always()
         with: { name: "foto-windows-${{ matrix.nome }}", path: "${{ runner.temp }}/foto", retention-days: 30 }
 
-  # Solo per la 0.1.0-beta.5: mette i pacchetti Windows nella cartella della versione, su questo ramo.
-  consegna:
-    needs: windows
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-24.04
-    permissions: { contents: write }
-    defaults: { run: { working-directory: . } }
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
-        with: { pattern: "windows-*", path: v0.1.0-beta.5, merge-multiple: true }
-      - run: |
-          ls -l v0.1.0-beta.5; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add v0.1.0-beta.5; git commit -qm "Pacchetti Windows della 0.1.0-beta.5 [skip ci]"; git push
-
   linux:
     strategy:
       fail-fast: false
