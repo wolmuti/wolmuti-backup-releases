@@ -4,6 +4,14 @@
   Pop $0
 !macroend
 
+!macro COLLEGAMENTO_NUOVO DOVE
+  ${If} ${FileExists} "${DOVE}\Universal Backup.lnk"
+    Delete "${DOVE}\Universal Backup.lnk"
+    CreateShortcut "${DOVE}\${PRODUCTNAME}.lnk" "$INSTDIR\${MAINBINARYNAME}.exe"
+    !insertmacro SetLnkAppUserModelId "${DOVE}\${PRODUCTNAME}.lnk"
+  ${EndIf}
+!macroend
+
 ; Fino alla 0.1.0-beta.4 il programma si chiamava «Universal Backup» e stava in un'altra cartella. Quando la versione nuova
 ; è già al suo posto si toglie la vecchia; impostazioni, backup e servizio autorizzato restano.
 !macro NSIS_HOOK_POSTINSTALL
@@ -18,8 +26,9 @@
       RMDir "$R2"
     ${EndIf}
     DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\Universal Backup"
-    Delete "$DESKTOP\Universal Backup.lnk"
-    Delete "$SMPROGRAMS\Universal Backup.lnk"
+    ; Durante un aggiornamento l'installer non crea collegamenti: chi li aveva col nome vecchio li ritrova col nuovo.
+    !insertmacro COLLEGAMENTO_NUOVO "$DESKTOP"
+    !insertmacro COLLEGAMENTO_NUOVO "$SMPROGRAMS"
   ${EndIf}
   nsExec::Exec '"$INSTDIR\${MAINBINARYNAME}.exe" --servizio-ripristina'
   Pop $0
