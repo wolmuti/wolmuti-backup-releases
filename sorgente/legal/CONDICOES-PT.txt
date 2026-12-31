@@ -1,0 +1,53 @@
+WOLMUTI BACKUP (BETA)
+LICENÇA DE UTILIZAÇÃO, CONDIÇÕES DA VERSÃO BETA E EXCLUSÃO DE RESPONSABILIDADE
+Versão das condições: 2 - dezembro de 2026
+© 2026 Fly System di Toto Alex – wolmuti
+
+Ao instalar, iniciar ou usar o Wolmuti Backup (o «Software») aceita estas condições. Se não as aceitar, não instale nem use o Software.
+
+1. TITULAR
+O Software é desenvolvido e distribuído com o nome wolmuti por Fly System di Toto Alex, Via Sant'Antonio 26, 35011 Campodarsego (PD), Itália, número de IVA IT04244390284 («wolmuti», «nós»). Contactos: support@wolmuti.com – sítio: wolmuti.com.
+
+2. LICENÇA GRATUITA
+A wolmuti concede-lhe uma licença gratuita, não exclusiva, intransmissível e revogável para instalar e usar o Software, também para a sua atividade profissional ou empresarial e para dar assistência aos seus clientes. Não pode vender, alugar ou distribuir o Software como produto seu, nem retirar as referências à wolmuti. Todos os direitos não concedidos expressamente continuam a pertencer à wolmuti. A revogação ou o fim da beta não o impedem de usar a versão que possui para restaurar as cópias já feitas.
+
+3. VERSÃO BETA
+O Software é uma versão BETA, ou seja, de teste e ainda em desenvolvimento. Pode conter erros, funcionar de modo diferente do previsto, não copiar todos os ficheiros, produzir cópias incompletas ou impossíveis de restaurar, tornar o computador lento ou bloqueá-lo e causar a perda ou a danificação de dados.
+
+4. NÃO O USE COMO ÚNICA CÓPIA
+Enquanto o Software estiver em versão beta conserve sempre pelo menos outra cópia dos seus dados, feita com uma ferramenta diferente e guardada noutro suporte. Verifique regularmente o resultado das cópias e faça testes periódicos de restauro. A imutabilidade das cópias e o controlo das alterações suspeitas reduzem os riscos, mas não garantem a proteção contra vírus, ransomware ou quem tenha o controlo do computador. As funções que escrevem uma imagem num disco APAGAM TODO O SEU CONTEÚDO: verifique com atenção o disco escolhido.
+
+5. NENHUMA GARANTIA
+O Software é fornecido gratuitamente «tal como está» e «conforme disponível». Nos limites máximos permitidos por lei, a wolmuti não dá qualquer garantia, expressa ou implícita, incluindo garantias de funcionamento sem erros ou interrupções, de integridade e possibilidade de restauro das cópias, de execução das cópias agendadas, de entrega dos avisos, de adequação a um fim específico, de compatibilidade com o seu computador ou com outros programas, ou de conformidade com obrigações legais ou contratuais de conservação de dados.
+
+6. LIMITAÇÃO DE RESPONSABILIDADE
+Nos limites máximos permitidos por lei, a wolmuti, os seus titulares, colaboradores e fornecedores não são responsáveis por qualquer dano, direto ou indireto, resultante da instalação, da utilização ou da impossibilidade de usar o Software, incluindo a título de exemplo: perda, alteração, falta de cópia, falta de restauro ou divulgação de dados; avisos não enviados ou não recebidos; danos no computador, no sistema operativo, nos discos ou noutros programas; custos de recuperação de dados; interrupção da atividade, lucros cessantes, sanções ou danos de imagem. Ficam salvaguardados os casos de dolo ou culpa grave e qualquer outro caso em que a responsabilidade não possa ser excluída ou limitada por lei, incluindo os direitos imperativos reconhecidos aos consumidores.
+
+7. RESPONSABILIDADE DO UTILIZADOR
+É responsável pela escolha do que guardar, pelas exclusões, pelo destino e pelo número de cópias a conservar (as mais antigas são eliminadas), pela verificação dos resultados, pela guarda dos suportes e do kit de emergência e pelos comandos que pede ao Software para executar antes e depois das cópias. Se proteger uma cópia com uma palavra-passe e a perder, OS DADOS NÃO SÃO RECUPERÁVEIS, nem pela wolmuti. Se guardar dados de outras pessoas tem de estar autorizado a fazê-lo e respeitar as normas sobre a proteção de dados pessoais: para esses dados o responsável ou o subcontratante do tratamento é o utilizador, não a wolmuti.
+
+8. ASSINATURA DIGITAL DO PROGRAMA
+Nesta fase beta o programa e o seu instalador ainda NÃO estão assinados digitalmente com um certificado reconhecido pela Microsoft e pela Apple. Por isso o Windows (SmartScreen) e o macOS (Gatekeeper) podem mostrar um aviso como «editor desconhecido» ou «programador não identificado»: é normal nos programas não assinados. A assinatura chegará com a versão oficial. As atualizações instaladas a partir do programa são, pelo contrário, verificadas com uma chave da wolmuti. Transfira o Software apenas de wolmuti.com: a wolmuti não responde por cópias obtidas de outras fontes ou modificadas por terceiros.
+
+9. DADOS, ESTATÍSTICAS E MENSAGENS
+a) Os seus ficheiros e as suas cópias ficam nos seus computadores e nos destinos que escolher: a wolmuti não os recebe e não os pode ler.
+b) Em cada instalação ou atualização, depois da aceitação destas condições, o Software envia à wolmuti uma mensagem anónima usada apenas para estatísticas internas: nome e versão do programa, versão anterior, sistema operativo, arquitetura do processador, idioma e o país indicado nas definições regionais do computador. O endereço IP não é registado e a mensagem não contém códigos de identificação. Pode desativá-la em Definições > Estatísticas.
+c) As estatísticas de utilização diárias (com um código aleatório da instalação) só são enviadas se as ativar; pode desativá-las quando quiser: o código é apagado também do servidor.
+d) O Software verifica no sítio wolmuti.com se existe uma nova versão, sem enviar dados pessoais.
+e) Se enviar uma mensagem («Assistência»), a wolmuti recebe o texto que escreve, o nome e o email que indicar (opcionais), a versão e o sistema operativo e, só se o escolher, o registo de erros do programa, que pode conter nomes e caminhos de ficheiros mas não o seu conteúdo. Usamos estes dados apenas para responder e melhorar o Software. Para informações ou eliminação: support@wolmuti.com.
+f) Os avisos por email partem do seu computador através do servidor de email que configurar: não passam pela wolmuti. As palavras-passe que guardar ficam no seu computador.
+
+10. COMPONENTES DE TERCEIROS
+O Software inclui componentes de código aberto (entre os quais, na ISO de arranque, o Ubuntu e o núcleo Linux; e também Tauri, React, Zstandard, BLAKE3, RustCrypto e lettre) distribuídos com as respetivas licenças, que continuam válidas para esses componentes. A lista completa, com autores e licenças, está no programa em Assistência > Informações e no ficheiro THIRD-PARTY.txt. Algumas funções usam ferramentas do sistema operativo, sujeitas às condições dos respetivos fabricantes.
+
+11. ALTERAÇÕES, ATUALIZAÇÕES E FIM DA BETA
+A wolmuti pode alterar, atualizar, suspender ou interromper o Software ou a versão beta em qualquer momento e pode atualizar estas condições: as novas condições ser-lhe-ão mostradas no programa e terão de ser aceites para continuar a usá-lo. O Software é gratuito: a wolmuti não é obrigada a prestar assistência, correções ou atualizações.
+
+12. INDEMNIZAÇÃO
+Compromete-se a isentar a wolmuti de reclamações de terceiros resultantes de uma utilização sua do Software contrária a estas condições ou à lei, incluindo a cópia de dados de terceiros sem autorização.
+
+13. LEI APLICÁVEL E TRIBUNAL COMPETENTE
+Estas condições regem-se pela lei italiana. Para qualquer litígio é competente o tribunal de Pádua (Padova), Itália, exceto se for consumidor: nesse caso é competente o tribunal do seu local de residência ou domicílio. Se uma cláusula for inválida, as outras continuam válidas. Em caso de diferenças entre os idiomas prevalece o texto italiano.
+
+14. APROVAÇÃO ESPECÍFICA
+Nos termos dos artigos 1341 e 1342 do Código Civil italiano, o utilizador declara aprovar especificamente as seguintes cláusulas: 3 (versão beta), 4 (não o usar como única cópia), 5 (nenhuma garantia), 6 (limitação de responsabilidade), 7 (responsabilidade do utilizador), 8 (assinatura digital), 11 (alterações e fim da beta), 12 (indemnização), 13 (lei aplicável e tribunal competente).

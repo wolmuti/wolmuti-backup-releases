@@ -117,7 +117,7 @@ pub fn attiva() -> Esito<()> {
     let fine = Instant::now() + Duration::from_secs(15);
     while !attivo() {
         if Instant::now() > fine {
-            return Err(motore::lingua::tr("Il servizio è registrato ma non è partito: riavvia il computer", "The service is registered but did not start: restart the computer"));
+            return Err(motore::lingua::tr("servizio.il_servizio_e_registrato_ma"));
         }
         std::thread::sleep(Duration::from_millis(300));
     }
@@ -285,11 +285,11 @@ mod win {
         // Un programma eseguito dal sistema deve stare dove solo un amministratore può modificarlo.
         let protetta = std::env::var_os("ProgramFiles").is_some_and(|p| exe.starts_with(p));
         if !protetta {
-            return Err(tr("Per usare il servizio installa Universal Backup con il file di installazione", "To use the service install Universal Backup with the installer"));
+            return Err(tr("servizio.per_usare_il_servizio_installa"));
         }
         let m = ServiceManager::local_computer(None::<&str>, ServiceManagerAccess::CONNECT | ServiceManagerAccess::CREATE_SERVICE).map_err(testo)?;
         let info = ServiceInfo {
-            name: NOME.into(), display_name: "Universal Backup by wolmuti".into(), service_type: ServiceType::OWN_PROCESS, start_type: ServiceStartType::AutoStart,
+            name: NOME.into(), display_name: "Wolmuti Backup".into(), service_type: ServiceType::OWN_PROCESS, start_type: ServiceStartType::AutoStart,
             error_control: ServiceErrorControl::Normal, executable_path: exe, launch_arguments: vec![OsString::from("--servizio")], dependencies: vec![], account_name: None, account_password: None,
         };
         let accesso = ServiceAccess::QUERY_STATUS | ServiceAccess::START | ServiceAccess::CHANGE_CONFIG;
@@ -300,7 +300,7 @@ mod win {
             }
             Err(_) => m.create_service(&info, accesso).map_err(testo)?,
         };
-        let _ = s.set_description(tr("Esegue i backup pianificati di Universal Backup, anche senza accesso al computer.", "Runs the scheduled backups of Universal Backup, even when nobody is signed in."));
+        let _ = s.set_description(tr("servizio.esegue_i_backup_pianificati_di"));
         let riavvia = |s| ServiceAction { action_type: ServiceActionType::Restart, delay: Duration::from_secs(s) };
         let _ = s.update_failure_actions(ServiceFailureActions { reset_period: ServiceFailureResetPeriod::After(Duration::from_secs(86400)), reboot_msg: None, command: None, actions: Some(vec![riavvia(30), riavvia(120), riavvia(600)]) });
         if s.query_status().map_err(testo)?.current_state == ServiceState::Stopped {

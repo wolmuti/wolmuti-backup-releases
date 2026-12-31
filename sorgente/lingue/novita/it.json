@@ -1,0 +1,21 @@
+{
+ "versione": "0.1.0-beta.5",
+ "aggiunto": [
+  "Tre lingue in più: francese, portoghese e spagnolo, anche per licenza e manuale.",
+  "Tema scuro: segue il computer oppure lo scegli in Impostazioni.",
+  "Guida e video: come iniziare e il manuale completo, anche senza internet.",
+  "Prima di inviare una segnalazione vedi tutto ciò che parte.",
+  "Pacchetti per computer con processore ARM64, Windows e Linux.",
+  "Elenco dei componenti di altri autori con le loro licenze, in Assistenza.",
+  "Impostazioni aiuta a disinstallare e chiede se cancellare anche i dati del programma."
+ ],
+ "modificato": [
+  "Il programma ora si chiama Wolmuti Backup. Impostazioni, backup e password restano dove sono.",
+  "Finestra, colori e caratteri comuni a tutti i programmi wolmuti.",
+  "Le notifiche email si trovano in Impostazioni.",
+  "Condizioni aggiornate con i dati della ditta: vanno accettate di nuovo. Intanto i backup pianificati continuano.",
+  "Il registro degli errori si allega solo se lo scegli tu.",
+  "Su Mac e Linux le password salvate ora sono cifrate, come su Windows."
+ ],
+ "risolto": []
+}

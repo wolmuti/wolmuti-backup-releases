@@ -10,7 +10,7 @@ La console non esiste ancora. Il programma è già pronto a parlarle; senza conf
 ```json
 {
   "protocollo": 1,
-  "agente": { "id": "uuid", "computer": "PC-UFFICIO", "sistema": "windows", "architettura": "x86_64", "versione": "0.1.0-beta.3" },
+  "agente": { "id": "uuid", "computer": "PC-UFFICIO", "sistema": "windows", "architettura": "x86_64", "versione": "0.1.0-beta.5" },
   "inviato": "2026-12-24T21:06:00+01:00",
   "lavori": [{
     "id": "uuid", "nome": "Documenti", "tipo": "incrementale", "prossimo": "…", "in_ritardo": false,

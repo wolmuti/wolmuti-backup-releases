@@ -1,0 +1,3 @@
+#!/bin/sh
+# Fino alla 0.1.0-beta.4 il comando si chiamava così: i servizi già registrati continuano a funzionare.
+exec /usr/bin/wolmuti-backup "$@"

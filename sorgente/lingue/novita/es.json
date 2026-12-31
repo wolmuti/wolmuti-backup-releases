@@ -1,0 +1,21 @@
+{
+ "versione": "0.1.0-beta.5",
+ "aggiunto": [
+  "Tres idiomas más: francés, portugués y español, también en la licencia y el manual.",
+  "Tema oscuro: sigue al ordenador o lo eliges en Ajustes.",
+  "Guía y vídeos: cómo empezar y el manual completo, también sin internet.",
+  "Antes de enviar un mensaje ves todo lo que se envía.",
+  "Paquetes para ordenadores con procesador ARM64, Windows y Linux.",
+  "Lista de los componentes de otros autores con sus licencias, en Asistencia.",
+  "Ajustes ayuda a desinstalar y pregunta si quieres borrar también los datos del programa."
+ ],
+ "modificato": [
+  "El programa ahora se llama Wolmuti Backup. Ajustes, copias y contraseñas se quedan donde están.",
+  "Ventana, colores y tipos de letra comunes a todos los programas wolmuti.",
+  "Los avisos por correo están en Ajustes.",
+  "Condiciones actualizadas con los datos de la empresa: hay que aceptarlas de nuevo. Mientras tanto las copias programadas continúan.",
+  "El registro de errores se adjunta solo si tú lo eliges.",
+  "En Mac y Linux las contraseñas guardadas ahora están cifradas, como en Windows."
+ ],
+ "risolto": []
+}

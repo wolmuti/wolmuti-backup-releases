@@ -1,5 +1,5 @@
 //! Esecuzione di un backup completo, incrementale o differenziale.
-use crate::{ANNULLATO, Esito, Osservatore, archivio::*, immagine::*, lingua::tr, modelli::*, scansione::*};
+use crate::{ANNULLATO, Esito, Osservatore, archivio::*, immagine::*, lingua::{tr, trv}, modelli::*, scansione::*};
 use chrono::Local;
 use std::collections::{HashMap, HashSet};
 use std::fs::{self, File};
@@ -29,7 +29,7 @@ fn scegli_tipo(arch: &Archivio, punti: &[Punto], lavoro: &Lavoro, chiesto: Optio
     }
     let base = if tipo == Tipo::Incrementale { &punti[0] } else { &punti[pos] };
     if base.dipende.iter().any(|d| !arch.dir_punto(d).join("punto.json").is_file()) {
-        avvisi.push(tr("Mancano backup precedenti: ne ho fatto uno completo", "Previous backups are missing: a full one was made"));
+        avvisi.push(tr("backup.mancano_backup_precedenti_ne_ho"));
         return (Tipo::Full, None);
     }
     (tipo, Some(base.clone()))
@@ -93,7 +93,7 @@ pub fn esegui(arch: &Archivio, lavoro: &Lavoro, chiesto: Option<Tipo>, computer:
         match arch.leggi_indice(&b.id) {
             Ok(i) => vecchio = i,
             Err(e) => {
-                avvisi.push(tr(&format!("{e}: ho fatto un backup completo"), &format!("{e}: a full backup was made")));
+                avvisi.push(trv("backup.ho_fatto_un_backup_completo", &[&e]));
                 (tipo, base) = (Tipo::Full, None);
             }
         }
@@ -109,7 +109,7 @@ pub fn esegui(arch: &Archivio, lavoro: &Lavoro, chiesto: Option<Tipo>, computer:
         // Quasi sempre è un disco scollegato: meglio un errore che un backup vuoto.
         return Err(match avvisi.first() {
             Some(a) => a.clone(),
-            None => tr("Non c'è nulla da salvare nelle cartelle scelte", "There is nothing to back up in the chosen folders"),
+            None => tr("backup.non_c_e_nulla_da"),
         });
     }
 
@@ -143,10 +143,7 @@ fn modifiche_di_massa(vecchio: &Indice, trovati: &[Trovato], avvisi: &mut Vec<St
     if tot < MINIMO_FILE || cambiati * 100 <= tot * SOGLIA_MODIFICHE {
         return false;
     }
-    avvisi.push(tr(
-        &format!("ATTENZIONE: {cambiati} file su {tot} sono cambiati o spariti tutti insieme. Se non sei stato tu, potrebbe essere un virus che cifra i file (ransomware). Per {GIORNI_SOSPETTO} giorni non elimino i backup vecchi."),
-        &format!("WARNING: {cambiati} files out of {tot} changed or disappeared all at once. If it was not you, it could be a virus encrypting files (ransomware). Old backups will not be removed for {GIORNI_SOSPETTO} days."),
-    ));
+    avvisi.push(trv("backup.attenzione_file_su_sono_cambiati", &[&cambiati, &tot, &GIORNI_SOSPETTO]));
     true
 }
 
@@ -211,15 +208,15 @@ fn copia(
                 Ok(cambiato) => {
                     if let Some(n) = disco.map(|d| d.illeggibili).filter(|n| *n > 0) {
                         let (nome, n) = (e.nome_disco(), n.div_ceil(1024));
-                        avvisi.push(tr(&format!("{nome}: {n} KB non leggibili, forse il disco si sta guastando. Il resto è stato copiato"), &format!("{nome}: {n} KB could not be read, the disk may be failing. The rest was copied")));
+                        avvisi.push(trv("backup.kb_non_leggibili_forse_il", &[&nome, &n]));
                     }
                     if cambiato {
-                        avvisi.push(tr(&format!("{} è cambiato durante la copia: potrebbe non essere coerente", e.p), &format!("{} changed while being copied: it may be inconsistent", e.p)));
+                        avvisi.push(trv("backup.e_cambiato_durante_la_copia", &[&e.p]));
                     }
                     copiati += 1;
                 }
                 Err(Guasto::Lettura(x)) => {
-                    avvisi.push(tr(&format!("Non copiato: {} ({x})", e.p), &format!("Not copied: {} ({x})", e.p)));
+                    avvisi.push(trv("backup.non_copiato", &[&e.p, &x]));
                     fatti += 1;
                     continue;
                 }
@@ -286,7 +283,7 @@ fn copia(
 
     oss.fase("pulizia", 0, 0);
     let eliminati = arch.pulizia(lavoro.conserva).unwrap_or_else(|e| {
-        avvisi.push(tr(&format!("Non ho potuto eliminare i backup vecchi: {e}"), &format!("Could not remove old backups: {e}")));
+        avvisi.push(trv("backup.non_ho_potuto_eliminare_i", &[&e]));
         0
     });
     Ok(Riepilogo { punto, file_copiati: copiati, avvisi, eliminati, bloccato })

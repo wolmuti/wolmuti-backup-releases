@@ -1,0 +1,154 @@
+# Compila Wolmuti Backup per Windows, macOS e Linux (Intel/AMD e ARM64) dal codice in sorgente/, prova ogni pacchetto su un sistema
+# vero (versione precedente, aggiornamento, finestra, backup, ripristino, disinstallazione) e lascia i file tra gli «Artifacts».
+# Non pubblica nulla: la firma degli aggiornamenti e la pubblicazione si fanno a parte, dopo il sì di Alex. La ISO si crea a parte.
+name: Pacchetti
+on:
+  workflow_dispatch:
+  push:
+    branches: ["claude/**"]
+    paths: ["sorgente/**", ".github/workflows/pacchetti.yml"]
+permissions:
+  contents: read
+concurrency: { group: "pacchetti-${{ github.sha }}", cancel-in-progress: true }   # commit diversi non si fermano a vicenda
+env:
+  PRECEDENTE: 0.1.0-beta.4
+defaults:
+  run: { working-directory: sorgente, shell: bash }
+jobs:
+  controlli:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v6
+        with: { node-version: lts/*, cache: npm, cache-dependency-path: sorgente/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Lingue, novità, manuali e condizioni complete
+        run: npm test
+      - name: Elenco dei componenti aggiornato
+        run: node strumenti/componenti.mjs --controlla
+      - run: npm audit --audit-level=high
+      - name: Componenti Rust con problemi noti
+        run: cargo install cargo-audit --locked -q && cd src-tauri && cargo audit
+      - name: Password o chiavi dimenticate nel codice
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/r" ghcr.io/gitleaks/gitleaks:v8.30.0 git /r --redact --no-banner --log-opts="-n 50"
+
+  windows:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: x64, runner: windows-latest, target: x86_64-pc-windows-msvc }
+          - { nome: arm64, runner: windows-11-arm, target: aarch64-pc-windows-msvc }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - run: git config --global core.autocrlf false
+        working-directory: .
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with: { node-version: lts/*, cache: npm, cache-dependency-path: sorgente/package-lock.json }
+      - run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: sorgente/src-tauri }
+      - run: npm ci
+      - run: mkdir -p dist && cd src-tauri && cargo build -p motore --example archivio
+      - run: npx tauri build --target ${{ matrix.target }} --bundles nsis
+      - name: Prepara i file
+        run: |
+          V=$(node -p "require('./package.json').version"); R=src-tauri/target/${{ matrix.target }}/release; U=../uscita; N=WolmutiBackup_${V}_Windows_${{ matrix.nome }}; mkdir -p $U z
+          cp $R/bundle/nsis/*-setup.exe $U/${N}_setup.exe; cp $R/wolmuti-backup.exe $U/${N}_portable.exe
+          cp $R/wolmuti-backup.exe "z/Wolmuti Backup portable.exe"; cp legal/LICENZA-LICENSE.txt public/THIRD-PARTY.txt z/
+          (cd z && 7z a -tzip ../$U/${N}_portable.zip . > /dev/null); ls -l $U
+      # Non da bash: quella di Git accende il privilegio di ripristino, che scavalca i permessi e falsa la prova dei backup bloccati.
+      - name: Prove del motore
+        shell: pwsh
+        run: cd src-tauri; cargo test --workspace; exit $LASTEXITCODE
+      - name: Prova del programma
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json | ConvertFrom-Json).version; $n = "..\uscita\WolmutiBackup_${v}_Windows_${{ matrix.nome }}"
+          ./prove/windows.ps1 "..\v$env:PRECEDENTE\UniversalBackup_${env:PRECEDENTE}_Windows_setup.exe" "${n}_setup.exe" "${n}_portable.exe" (Resolve-Path src-tauri\target\debug\examples\archivio.exe) "$env:RUNNER_TEMP\foto"
+      - name: Antivirus di Windows
+        if: matrix.nome == 'x64'
+        shell: pwsh
+        run: |
+          $m = Get-ChildItem "$env:ProgramData\Microsoft\Windows Defender\Platform\*\MpCmdRun.exe" -EA 0 | Select-Object -Last 1
+          if (-not $m) { $m = Get-Item "$env:ProgramFiles\Windows Defender\MpCmdRun.exe" }
+          & $m -SignatureUpdate; & $m -Scan -ScanType 3 -DisableRemediation -File (Resolve-Path ..\uscita).Path; exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: "windows-${{ matrix.nome }}", path: uscita, retention-days: 30 }
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: "foto-windows-${{ matrix.nome }}", path: "${{ runner.temp }}/foto", retention-days: 30 }
+
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nome: x64, runner: ubuntu-22.04 }
+          - { nome: arm64, runner: ubuntu-22.04-arm }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with: { node-version: lts/*, cache: npm, cache-dependency-path: sorgente/package-lock.json }
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: sorgente/src-tauri }
+      - run: sudo apt-get update -qq && sudo apt-get install -yqq libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libssl-dev patchelf file xdg-utils xvfb xdotool imagemagick clamav rpm > /dev/null && sudo locale-gen it_IT.UTF-8 en_GB.UTF-8 fr_FR.UTF-8 pt_PT.UTF-8 es_ES.UTF-8 > /dev/null
+      - run: npm ci
+      - run: mkdir -p dist && cd src-tauri && cargo test --workspace && cargo build -p motore --example archivio
+      - run: npx tauri build --bundles deb,rpm,appimage
+        env: { APPIMAGE_EXTRACT_AND_RUN: 1, NO_STRIP: "true" }
+      - name: Prepara i file
+        run: |
+          V=$(node -p "require('./package.json').version"); B=src-tauri/target/release/bundle; U=../uscita; N=WolmutiBackup_${V}_Linux_${{ matrix.nome }}; mkdir -p $U
+          cp $B/deb/*.deb $U/$N.deb; cp $B/rpm/*.rpm $U/$N.rpm; cp $B/appimage/*.AppImage $U/${N}_portable.AppImage; ls -l $U; dpkg -I $U/$N.deb; rpm -qp --conflicts --obsoletes $U/$N.rpm
+      - name: Prova del programma
+        run: |
+          V=$(node -p "require('./package.json').version"); N=../uscita/WolmutiBackup_${V}_Linux_${{ matrix.nome }}; P=../v$PRECEDENTE/UniversalBackup_${PRECEDENTE}_Linux_amd64.deb
+          [ ${{ matrix.nome }} = x64 ] || P=-
+          xvfb-run -a -s "-screen 0 1280x900x24" dbus-run-session -- bash prove/linux.sh "$P" $N.deb ${N}_portable.AppImage src-tauri/target/debug/examples/archivio "$RUNNER_TEMP/foto"
+      - name: Antivirus
+        run: sudo systemctl stop clamav-freshclam; sudo freshclam --quiet; clamscan -r --infected ../uscita
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: "linux-${{ matrix.nome }}", path: uscita, retention-days: 30 }
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: "foto-linux-${{ matrix.nome }}", path: "${{ runner.temp }}/foto", retention-days: 30 }
+
+  mac:
+    runs-on: macos-15-intel   # i Mac con Apple Silicon di GitHub sono spesso occupati; il programma è universale
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with: { node-version: lts/*, cache: npm, cache-dependency-path: sorgente/package-lock.json }
+      - run: rustup toolchain install stable --profile minimal --target aarch64-apple-darwin,x86_64-apple-darwin && rustup default stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: sorgente/src-tauri }
+      - run: npm ci
+      - run: mkdir -p dist && cd src-tauri && cargo test --workspace && cargo build -p motore --example archivio
+      - run: npx tauri build --target universal-apple-darwin --bundles app,dmg
+      - name: Prepara i file
+        run: |
+          V=$(node -p "require('./package.json').version"); B=src-tauri/target/universal-apple-darwin/release/bundle; U=../uscita; N=WolmutiBackup_${V}_macOS_universal; mkdir -p $U
+          cp $B/dmg/*.dmg $U/$N.dmg
+          ditto -c -k --keepParent "$B/macos/Wolmuti Backup.app" $U/$N.zip
+          # Pacchetto per l'aggiornamento dall'interno del programma: la firma si aggiunge a parte.
+          COPYFILE_DISABLE=1 tar -C $B/macos -czf $U/$N.app.tar.gz "Wolmuti Backup.app"; ls -l $U
+      - name: Prova del programma
+        run: bash prove/mac.sh "src-tauri/target/universal-apple-darwin/release/bundle/macos/Wolmuti Backup.app" "$RUNNER_TEMP/foto" src-tauri/target/debug/examples/archivio
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: mac, path: uscita, retention-days: 30 }
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with: { name: foto-mac, path: "${{ runner.temp }}/foto", retention-days: 30 }

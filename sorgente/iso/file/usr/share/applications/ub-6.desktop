@@ -2,5 +2,8 @@
 Type=Application
 Name=Shut down
 Name[it]=Spegni
+Name[fr]=Éteindre
+Name[pt]=Desligar
+Name[es]=Apagar
 Exec=ub-spegni
 Icon=system-shutdown

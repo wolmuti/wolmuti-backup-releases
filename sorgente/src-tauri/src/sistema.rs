@@ -1,7 +1,7 @@
 //! Ciò che cambia da un sistema operativo all'altro: pianificatore, copie shadow, dischi, permessi.
 use motore::immagine::{Immagine, Tratto};
 use motore::modelli::{DiscoScelto, Lavoro};
-use motore::{Esito, Osservatore, lingua::tr, ripristino};
+use motore::{Esito, Osservatore, lingua::{tr, trv}, ripristino};
 use serde::Serialize;
 use std::fs::{File, OpenOptions};
 use std::path::{Path, PathBuf};
@@ -12,6 +12,21 @@ const OGNI_MINUTI: u32 = 10;
 
 /// Fa parte del percorso dei backup, quindi non deve cambiare. Su macOS il nome di rete dipende dalla rete a cui si è
 /// collegati: si usa quello scelto in Impostazioni di Sistema.
+/// Codice fisso di questo computer: lega qui le password salvate. Non esce mai dal programma.
+#[cfg(not(windows))]
+pub fn id_computer() -> String {
+    static ID: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    ID.get_or_init(|| {
+        if cfg!(target_os = "macos") {
+            let o = esegui(comando("ioreg").args(["-rd1", "-c", "IOPlatformExpertDevice"])).unwrap_or_default();
+            o.lines().find(|r| r.contains("IOPlatformUUID")).and_then(|r| r.split('"').nth(3)).unwrap_or_default().to_string()
+        } else {
+            std::fs::read_to_string("/etc/machine-id").unwrap_or_default().trim().to_string()
+        }
+    })
+    .clone()
+}
+
 pub fn computer() -> String {
     #[cfg(target_os = "macos")]
     {
@@ -91,7 +106,7 @@ fn attivita_windows(exe: &Path, amministratore: bool) -> String {
     format!(
         r#"<?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
-  <RegistrationInfo><Author>wolmuti</Author><Description>Universal Backup: esegue i backup pianificati</Description></RegistrationInfo>
+  <RegistrationInfo><Author>wolmuti</Author><Description>Wolmuti Backup: esegue i backup pianificati</Description></RegistrationInfo>
   <Triggers><TimeTrigger><Repetition><Interval>PT{OGNI_MINUTI}M</Interval></Repetition><StartBoundary>2026-01-01T00:00:00</StartBoundary><Enabled>true</Enabled></TimeTrigger></Triggers>
   <Principals><Principal id="Author"><LogonType>InteractiveToken</LogonType><RunLevel>{}</RunLevel></Principal></Principals>
   <Settings><MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy><DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries><StopIfGoingOnBatteries>false</StopIfGoingOnBatteries><StartWhenAvailable>true</StartWhenAvailable><ExecutionTimeLimit>PT0S</ExecutionTimeLimit><Enabled>true</Enabled></Settings>
@@ -132,7 +147,7 @@ fn unita_systemd(exe: &Path, dati: Option<&Path>) -> String {
         Some(d) => (format!("Environment={}\n", virgolette(&format!("UNIVERSAL_BACKUP_DATI={}", d.display()))), "multi-user.target"),
         None => (String::new(), "default.target"),
     };
-    format!("[Unit]\nDescription=Universal Backup by wolmuti\n\n[Service]\nExecStart={e} --ciclo\n{ambiente}Restart=always\nRestartSec=30\nTimeoutStopSec=40\nNice=10\n\n[Install]\nWantedBy={quando}\n")
+    format!("[Unit]\nDescription=Wolmuti Backup\n\n[Service]\nExecStart={e} --ciclo\n{ambiente}Restart=always\nRestartSec=30\nTimeoutStopSec=40\nNice=10\n\n[Install]\nWantedBy={quando}\n")
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -210,8 +225,8 @@ pub fn servizio(attivo: bool, exe: &Path) -> Esito<()> {
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub fn posto_fisso(exe: &Path) -> Esito<()> {
     let p = exe.to_string_lossy();
-    if cfg!(target_os = "macos") && (p.contains("/AppTranslocation/") || p.starts_with("/Volumes/Universal Backup")) {
-        return Err(tr("Sposta prima Universal Backup nella cartella Applicazioni e riaprilo da lì", "First move Universal Backup to the Applications folder and open it from there"));
+    if cfg!(target_os = "macos") && (p.contains("/AppTranslocation/") || p.starts_with("/Volumes/Wolmuti Backup")) {
+        return Err(tr("sistema.sposta_prima_universal_backup_nella"));
     }
     Ok(())
 }
@@ -246,7 +261,7 @@ pub fn avvio_automatico(attivo: bool, exe: &Path) -> Esito<()> {
             let _ = std::fs::remove_file(p);
             return Ok(());
         }
-        let testo = format!("[Desktop Entry]\nType=Application\nName=Universal Backup\nExec={} --nascosto\nIcon=universal-backup\nX-GNOME-Autostart-enabled=true\n", virgolette(&exe.display().to_string()).replace("$$", "\\$"));
+        let testo = format!("[Desktop Entry]\nType=Application\nName=Wolmuti Backup\nExec={} --nascosto\nIcon=wolmuti-backup\nX-GNOME-Autostart-enabled=true\n", virgolette(&exe.display().to_string()).replace("$$", "\\$"));
         std::fs::create_dir_all(p.parent().unwrap()).and_then(|_| std::fs::write(&p, testo)).map_err(|e| e.to_string())
     }
     #[cfg(target_os = "macos")]
@@ -279,14 +294,14 @@ pub fn esegui_elevato(argomenti: &[String]) -> Esito<()> {
         i.fMask = SEE_MASK_NOCLOSEPROCESS | SEE_MASK_NOASYNC;
         (i.lpVerb, i.lpFile, i.lpParameters) = (verbo.as_ptr(), file.as_ptr(), riga.as_ptr());
         if ShellExecuteExW(&mut i) == 0 || i.hProcess.is_null() {
-            return Err(tr("Windows non ha concesso i permessi di amministratore", "Windows did not grant administrator rights"));
+            return Err(tr("sistema.windows_non_ha_concesso_i"));
         }
         let mut codice = 1;
         WaitForSingleObject(i.hProcess, INFINITE);
         GetExitCodeProcess(i.hProcess, &mut codice);
         CloseHandle(i.hProcess);
         if codice != 0 {
-            return Err(tr("Windows non ha accettato il servizio: i dettagli sono nel registro del programma", "Windows did not accept the service: details are in the program log"));
+            return Err(tr("sistema.windows_non_ha_accettato_il"));
         }
     }
     Ok(())
@@ -326,7 +341,7 @@ pub fn collega_rete(percorso: &str, utente: &str, password: &str) -> Esito<()> {
     };
     // 1219 = già collegato con altre credenziali: se poi non si può scrivere lo dirà il backup.
     if e != 0 && e != 1219 {
-        return Err(tr(&format!("Non riesco ad accedere a \\\\{condivisa}: {}", std::io::Error::from_raw_os_error(e as i32)), &format!("Cannot access \\\\{condivisa}: {}", std::io::Error::from_raw_os_error(e as i32))));
+        return Err(trv("sistema.non_riesco_ad_accedere_a", &[&condivisa, &std::io::Error::from_raw_os_error(e as i32)]));
     }
     Ok(())
 }
@@ -349,8 +364,7 @@ pub fn pianificatore(attivo: bool, exe: &Path) -> Esito<()> {
 }
 
 fn non_registrato(e: String) -> String {
-    tr(&format!("Il sistema non ha accettato l'esecuzione automatica: i backup pianificati partiranno solo con il programma aperto ({e})"),
-       &format!("The system did not accept automatic execution: scheduled backups will run only while the program is open ({e})"))
+    trv("sistema.il_sistema_non_ha_accettato", &[&e])
 }
 
 // ---- copie shadow di Windows, per leggere i file aperti ----
@@ -381,7 +395,7 @@ impl Shadow {
                 Ok(Some((id, dev))) if dev.starts_with(r"\\?\") => s.copie.push((v, format!("{}\\", dev.trim()), id.trim().into())),
                 x => {
                     let e = x.err().cloned().unwrap_or_default();
-                    avvisi.push(tr(&format!("Copia shadow di {v} non riuscita: i file aperti potrebbero mancare ({e})"), &format!("Shadow copy of {v} failed: open files may be missing ({e})")));
+                    avvisi.push(trv("sistema.copia_shadow_di_non_riuscita", &[&v, &e]));
                 }
             }
         }
@@ -525,8 +539,8 @@ fn leggi_dischi_windows(json: &str) -> Vec<Disco> {
                 (e, _) if !e.is_empty() => e,
                 (_, "System") => "EFI".into(),
                 (_, "Reserved") => "MSR".into(),
-                (_, "Recovery") => tr("Ripristino di Windows", "Windows recovery"),
-                _ if lettera.is_empty() => tr(&format!("Partizione {k}"), &format!("Partition {k}")),
+                (_, "Recovery") => tr("sistema.ripristino_di_windows"),
+                _ if lettera.is_empty() => trv("sistema.partizione", &[&k]),
                 _ => String::new(),
             };
             Disco {
@@ -541,7 +555,7 @@ fn leggi_dischi_windows(json: &str) -> Vec<Disco> {
             }
         }).collect();
         Disco {
-            id, byte, percorso, nome: unisci(&[&tr(&format!("Disco {n}"), &format!("Disk {n}")), &testo(&d["nome"])]),
+            id, byte, percorso, nome: unisci(&[&trv("sistema.disco", &[&n]), &testo(&d["nome"])]),
             sistema: d["sistema"] == true || partizioni.iter().any(|p| p.sistema), esterno: d["bus"] == "USB", settore: d["settore"].as_u64().unwrap_or(512) as u32,
             montaggi: partizioni.iter().flat_map(|p| p.montaggi.clone()).collect(), partizioni, ..Default::default()
         }
@@ -590,7 +604,7 @@ fn segna_archivio(v: &mut [Disco], contiene: impl Fn(&Disco) -> bool) {
 }
 
 fn stesso_disco() -> String {
-    tr("Il backup si trova su questo stesso disco: scegline un altro", "The backup is on this same disk: choose another one")
+    tr("sistema.il_backup_si_trova_su")
 }
 
 pub fn nella_iso() -> bool {
@@ -601,13 +615,13 @@ pub fn nella_iso() -> bool {
 fn scegli_dischi(l: &Lavoro, tutti: Vec<Disco>, iso: bool, avvisi: &mut Vec<String>) -> Esito<Vec<(Disco, Option<Disco>)>> {
     let mancano = |presenti: &dyn Fn(&str) -> bool, avvisi: &mut Vec<String>| {
         for d in l.dischi.iter().filter(|d| !presenti(&d.id)) {
-            avvisi.push(tr(&format!("Non copiato: {} (non è collegato)", d.nome), &format!("Not copied: {} (not connected)", d.nome)));
+            avvisi.push(trv("sistema.non_copiato_non_e_collegato", &[&d.nome]));
         }
     };
     let scelti: Vec<(Disco, Option<Disco>)> = if l.computer {
         // Nella ISO il disco «di sistema» è la chiavetta da cui si è partiti.
         if !iso && tutti.iter().any(|d| d.archivio && d.sistema) {
-            return Err(tr("La destinazione è sul disco del sistema, che va copiato: scegli un disco esterno o una cartella di rete", "The destination is on the system disk, which must be copied: choose an external drive or a network folder"));
+            return Err(tr("sistema.la_destinazione_e_sul_disco"));
         }
         mancano(&|id| tutti.iter().any(|d| d.id == id), avvisi);
         let noto = |d: &Disco| l.dischi.is_empty() || !l.escludi_nuovi || l.dischi.iter().any(|x| x.id == d.id);
@@ -623,7 +637,7 @@ fn scegli_dischi(l: &Lavoro, tutti: Vec<Disco>, iso: bool, avvisi: &mut Vec<Stri
         return Err(format!("{}: {}", d.nome, stesso_disco()));
     }
     if scelti.is_empty() {
-        return Err(avvisi.first().cloned().unwrap_or_else(|| tr("Nessun disco da copiare", "No disk to copy")));
+        return Err(avvisi.first().cloned().unwrap_or_else(|| tr("sistema.nessun_disco_da_copiare")));
     }
     Ok(scelti)
 }
@@ -640,7 +654,7 @@ pub fn dischi_da_ricordare(l: &Lavoro, cartella: &Path) -> Esito<Vec<DiscoScelto
 /// Prepara la lettura: nella ISO smonta i dischi, su Windows crea le copie shadow dei loro volumi.
 pub fn prepara_dischi(l: &Lavoro, cartella: &Path, avvisi: &mut Vec<String>) -> Esito<(Vec<Immagine>, Shadow)> {
     if cfg!(windows) && !amministratore() {
-        return Err(tr("Per copiare i dischi interi apri il programma con «Esegui come amministratore»", "To copy whole disks open the program with “Run as administrator”"));
+        return Err(tr("sistema.per_copiare_i_dischi_interi"));
     }
     let scelti = scegli_dischi(l, dischi(&[cartella])?, nella_iso(), avvisi)?;
     if nella_iso() {
@@ -682,7 +696,7 @@ impl Disco {
             return Err(stesso_disco());
         }
         if self.sistema {
-            return Err(tr("Questo disco è in uso: avvia il computer dalla ISO di Universal Backup oppure smonta le sue partizioni", "This disk is in use: start the computer from the Universal Backup ISO or unmount its partitions"));
+            return Err(tr("sistema.questo_disco_e_in_uso"));
         }
         Ok(())
     }
@@ -703,7 +717,7 @@ impl Disco {
         use std::os::windows::io::AsRawHandle;
         self.libero()?;
         if !amministratore() {
-            return Err(tr("Apri il programma con «Esegui come amministratore»", "Open the program with “Run as administrator”"));
+            return Err(tr("sistema.apri_il_programma_con_esegui"));
         }
         let apri = |p: &str| OpenOptions::new().read(true).write(true).open(p).map_err(|e| format!("{}: {e}", self.nome));
         if let Some(n) = self.percorso.strip_prefix(r"\\.\PhysicalDrive") {
@@ -711,7 +725,7 @@ impl Disco {
             powershell(&format!("$ErrorActionPreference='Stop'; Set-Disk -Number {n} -IsReadOnly $false; if ((Get-Disk -Number {n}).PartitionStyle -ne 'RAW') {{ Clear-Disk -Number {n} -RemoveData -RemoveOEM -Confirm:$false }}"))?;
             return Ok((apri(&self.percorso)?, self.byte));
         }
-        let lettera = self.montaggi.first().ok_or_else(|| tr("Assegna prima una lettera a questa partizione, oppure usa la ISO di Universal Backup", "First assign a drive letter to this partition, or use the Universal Backup ISO"))?;
+        let lettera = self.montaggi.first().ok_or_else(|| tr("sistema.assegna_prima_una_lettera_a"))?;
         let f = apri(&format!(r"\\.\{}", lettera.trim_end_matches('\\')))?;
         // FSCTL_LOCK_VOLUME, FSCTL_DISMOUNT_VOLUME, FSCTL_ALLOW_EXTENDED_DASD_IO. Il blocco finisce alla chiusura.
         for codice in [0x0009_0018, 0x0009_0020, 0x0009_0083] {
@@ -719,7 +733,7 @@ impl Disco {
             // SAFETY: l'handle è valido per tutta la chiamata; questi codici non usano buffer.
             let ok = unsafe { windows_sys::Win32::System::IO::DeviceIoControl(f.as_raw_handle(), codice, std::ptr::null(), 0, std::ptr::null_mut(), 0, &mut n, std::ptr::null_mut()) };
             if ok == 0 && codice != 0x0009_0083 {
-                return Err(tr("La partizione è in uso: chiudi i programmi e le finestre che la usano", "The partition is in use: close the programs and windows using it"));
+                return Err(tr("sistema.la_partizione_e_in_uso"));
             }
         }
         Ok((f, self.byte))
@@ -747,7 +761,7 @@ pub struct Visto {
 /// Originale e copia di una clonazione, ricontrollati un momento prima di cominciare.
 pub fn dischi_da_clonare(da: &Visto, a: &Visto) -> Esito<(Disco, Disco)> {
     if cfg!(windows) && !amministratore() {
-        return Err(tr("Per copiare i dischi interi apri il programma con «Esegui come amministratore»", "To copy whole disks open the program with “Run as administrator”"));
+        return Err(tr("sistema.per_copiare_i_dischi_interi"));
     }
     scegli_clone(dischi(&[])?, da, a, cfg!(windows))
 }
@@ -755,17 +769,17 @@ pub fn dischi_da_clonare(da: &Visto, a: &Visto) -> Esito<(Disco, Disco)> {
 fn scegli_clone(tutti: Vec<Disco>, da: &Visto, a: &Visto, in_uso: bool) -> Esito<(Disco, Disco)> {
     // Un percorso come /dev/sdb può passare a un altro disco: qui si cancella, quindi deve essere proprio quello scelto.
     let trova = |v: &Visto| tutti.iter().find(|d| d.percorso == v.percorso && d.nome == v.nome && d.byte == v.byte).cloned()
-        .ok_or_else(|| tr(&format!("{}: i dischi collegati sono cambiati, scegli di nuovo", v.nome), &format!("{}: the connected disks have changed, choose again", v.nome)));
+        .ok_or_else(|| trv("sistema.i_dischi_collegati_sono_cambiati", &[&v.nome]));
     let (da, a) = (trova(da)?, trova(a)?);
     if da.percorso == a.percorso {
-        return Err(tr("Scegli due dischi diversi", "Choose two different disks"));
+        return Err(tr("sistema.scegli_due_dischi_diversi"));
     }
     a.libero()?;
     if da.sistema && !in_uso {
-        return Err(tr("Il disco da cui è partito il computer si clona avviandolo dalla ISO di Universal Backup: mentre è in uso cambia e la copia non sarebbe affidabile", "To clone the disk this computer started from, start it from the Universal Backup ISO: while in use it changes and the copy would not be reliable"));
+        return Err(tr("sistema.il_disco_da_cui_e"));
     }
     if da.settore != a.settore {
-        return Err(tr(&format!("I due dischi usano settori diversi ({} e {} byte): la copia non sarebbe leggibile", da.settore, a.settore), &format!("The two disks use different sectors ({} and {} bytes): the copy would not be readable", da.settore, a.settore)));
+        return Err(trv("sistema.i_due_dischi_usano_settori", &[&da.settore, &a.settore]));
     }
     Ok((da, a))
 }
@@ -809,19 +823,19 @@ pub fn riapri_amministratore() -> Esito<()> {
     {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         powershell(&format!("$ErrorActionPreference='Stop'; Start-Process -FilePath '{}' -Verb RunAs", exe.display().to_string().replace('\'', "''")))
-            .map(|_| ()).map_err(|_| tr("Windows non ha concesso i permessi di amministratore", "Windows did not grant administrator rights"))
+            .map(|_| ()).map_err(|_| tr("sistema.windows_non_ha_concesso_i"))
     }
     #[cfg(not(windows))]
-    Err(tr("Disponibile solo su Windows", "Available on Windows only"))
+    Err(tr("sistema.disponibile_solo_su_windows"))
 }
 
 /// Immagine completa di Windows con lo strumento del sistema: si ripristina dall'ambiente di ripristino.
 pub fn immagine_windows(destinazione: &str) -> Esito<()> {
     if !cfg!(windows) {
-        return Err(tr("Disponibile solo su Windows", "Available on Windows only"));
+        return Err(tr("sistema.disponibile_solo_su_windows"));
     }
     if !amministratore() {
-        return Err(tr("Apri il programma con «Esegui come amministratore»", "Open the program with “Run as administrator”"));
+        return Err(tr("sistema.apri_il_programma_con_esegui"));
     }
     // wbadmin vuole un volume ("E:") o una cartella di rete ("\\NAS\backup").
     let dove = if destinazione.starts_with(r"\\") { destinazione.trim_end_matches('\\').to_string() } else { destinazione.chars().take(2).collect() };

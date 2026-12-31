@@ -71,7 +71,7 @@ pub fn esci(app: &AppHandle) {
 }
 
 fn resta_attivo() -> bool {
-    !sistema::nella_iso() && !dati::config().is_ok_and(|c| c.chiudi_esce || c.condizioni < dati::VERSIONE_CONDIZIONI)
+    !sistema::nella_iso() && !dati::config().is_ok_and(|c| c.chiudi_esce || c.condizioni == 0)
 }
 
 #[cfg(target_os = "linux")]
@@ -93,15 +93,15 @@ fn icona_visibile() -> bool {
 
 fn menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let lavori = dati::config().map(|c| c.lavori).unwrap_or_default();
-    let esegui = Submenu::with_id(app, "esegui", tr("Esegui un backup", "Run a backup"), !lavori.is_empty())?;
+    let esegui = Submenu::with_id(app, "esegui", tr("finestra.esegui_un_backup"), !lavori.is_empty())?;
     for l in &lavori {
         esegui.append(&MenuItem::with_id(app, format!("backup:{}", l.id), &l.nome, true, None::<&str>)?)?;
     }
     Menu::with_items(app, &[
-        &MenuItem::with_id(app, "apri", tr("Apri Universal Backup", "Open Universal Backup"), true, None::<&str>)?,
+        &MenuItem::with_id(app, "apri", tr("finestra.apri_universal_backup"), true, None::<&str>)?,
         &esegui,
         &PredefinedMenuItem::separator(app)?,
-        &MenuItem::with_id(app, "esci", tr("Esci", "Quit"), true, None::<&str>)?,
+        &MenuItem::with_id(app, "esci", tr("finestra.esci"), true, None::<&str>)?,
     ])
 }
 
@@ -110,7 +110,7 @@ fn crea_icona(app: &AppHandle) -> tauri::Result<()> {
     if !icona_possibile() {
         return Ok(());
     }
-    let mut b = TrayIconBuilder::with_id(ICONA).tooltip("Universal Backup").menu(&menu(app)?).show_menu_on_left_click(cfg!(target_os = "macos"))
+    let mut b = TrayIconBuilder::with_id(ICONA).tooltip("Wolmuti Backup").menu(&menu(app)?).show_menu_on_left_click(cfg!(target_os = "macos"))
         .on_menu_event(|app, e| match e.id().as_ref() {
             "apri" => mostra(app),
             "esci" => esci(app),
@@ -118,7 +118,7 @@ fn crea_icona(app: &AppHandle) -> tauri::Result<()> {
                 if let Some(id) = id.strip_prefix("backup:").map(String::from) {
                     std::thread::spawn(move || {
                         if let Err(e) = operazioni::avvia_backup(&id, None) {
-                            avvisi::mostra("Universal Backup", &e);
+                            avvisi::mostra("Wolmuti Backup", &e);
                         }
                     });
                 }
@@ -160,7 +160,7 @@ fn sorveglia(app: AppHandle) {
             controllo = Some(Instant::now());
             visti = avvisi::mostra_nuovi(visti);
             let p = operazioni::progresso();
-            let testo = if p.attivo { format!("Universal Backup · {}", p.nome) } else { "Universal Backup".into() };
+            let testo = if p.attivo { format!("Wolmuti Backup · {}", p.nome) } else { "Wolmuti Backup".into() };
             let voci = dati::config().map(|c| c.lavori.iter().map(|l| format!("{}{}", l.id, l.nome)).collect::<String>()).unwrap_or_default() + lingua::corrente();
             if let Some(t) = app.tray_by_id(ICONA) {
                 if testo != scritto.0 {
@@ -181,15 +181,15 @@ fn avvisa_chiusura() {
         return;
     }
     let dove = if !icona_visibile() {
-        tr("Per riaprirlo usa di nuovo la sua icona tra i programmi.", "To open it again use its icon among your apps.")
+        tr("finestra.per_riaprirlo_usa_di_nuovo")
     } else if cfg!(target_os = "macos") {
-        tr("Lo trovi nella barra dei menu, in alto.", "Find it in the menu bar, at the top.")
+        tr("finestra.lo_trovi_nella_barra_dei")
     } else if cfg!(windows) {
-        tr("Lo trovi vicino all'ora, in basso a destra. Per chiuderlo: tasto destro, Esci.", "Find it next to the clock, at the bottom right. To close it: right click, Quit.")
+        tr("finestra.lo_trovi_vicino_all_ora")
     } else {
-        tr("Lo trovi tra le icone del pannello.", "Find it among the panel icons.")
+        tr("finestra.lo_trovi_tra_le_icone")
     };
-    avvisi::mostra(&tr("Universal Backup resta attivo", "Universal Backup stays active"), &dove);
+    avvisi::mostra(&tr("finestra.universal_backup_resta_attivo"), &dove);
 }
 
 /// Tiene aperto il programma dopo la chiusura della finestra.
@@ -208,6 +208,10 @@ pub fn evento(app: &AppHandle, e: RunEvent) {
 
 /// `nascosto`: solo l'icona, all'accesso dell'utente.
 pub fn prepara(app: &AppHandle, nascosto: bool) {
+    // Dopo un aggiornamento o uno spostamento il programma può trovarsi in un'altra cartella.
+    if !dati::portatile() && !sistema::nella_iso() && dati::config().is_ok_and(|c| c.avvio_automatico == Some(true)) && let Err(e) = sistema::avvio_automatico(true, &dati::eseguibile()) {
+        servizi::log("AVVISO", &e);
+    }
     if !sistema::nella_iso() && let Err(e) = crea_icona(app) {
         servizi::log("AVVISO", &e.to_string());
     }

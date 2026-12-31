@@ -1,0 +1,21 @@
+{
+ "versione": "0.1.0-beta.5",
+ "aggiunto": [
+  "Trois langues de plus : français, portugais et espagnol, aussi pour la licence et le manuel.",
+  "Thème sombre : il suit l'ordinateur ou vous le choisissez dans les Paramètres.",
+  "Guide et vidéos : comment commencer et le manuel complet, même sans internet.",
+  "Avant d'envoyer un message, vous voyez tout ce qui part.",
+  "Paquets pour les ordinateurs avec processeur ARM64, Windows et Linux.",
+  "Liste des composants d'autres auteurs avec leurs licences, dans Assistance.",
+  "Les Paramètres aident à désinstaller et demandent s'il faut supprimer aussi les données du programme."
+ ],
+ "modificato": [
+  "Le programme s'appelle maintenant Wolmuti Backup. Les paramètres, les sauvegardes et les mots de passe restent où ils sont.",
+  "Fenêtre, couleurs et polices communes à tous les programmes wolmuti.",
+  "Les notifications par e-mail se trouvent dans les Paramètres.",
+  "Conditions mises à jour avec les données de l'entreprise : il faut les accepter à nouveau. En attendant, les sauvegardes planifiées continuent.",
+  "Le journal des erreurs n'est joint que si vous le choisissez.",
+  "Sur Mac et Linux, les mots de passe enregistrés sont maintenant chiffrés, comme sous Windows."
+ ],
+ "risolto": []
+}

@@ -9,7 +9,7 @@ use std::sync::OnceLock;
 
 pub const VERSIONE: &str = env!("CARGO_PKG_VERSION");
 /// Aumentare quando cambiano le condizioni d'uso: vanno accettate di nuovo.
-pub const VERSIONE_CONDIZIONI: u32 = 1;
+pub const VERSIONE_CONDIZIONI: u32 = 2;
 const MAX_CRONOLOGIA: usize = 2000;
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -71,7 +71,7 @@ pub struct Config {
 
 impl Default for Config {
     fn default() -> Self {
-        let lingua = match sys_locale::get_locale() { Some(l) if l.to_lowercase().starts_with("it") => "it", _ => "en" };
+        let lingua = motore::lingua::vicina(&sys_locale::get_locale().unwrap_or_default());
         Self {
             id_agente: nuovo_id(), lingua: lingua.into(), condizioni: 0, statistiche_installazione: true, statistiche_uso: false, id_uso: String::new(),
             ultimo_ping: String::new(), ultima_versione: String::new(), pianificatore: None, avvio_automatico: None, chiudi_esce: false, avviso_chiusura: false, smtp: Smtp::default(), console: None, lavori: vec![],
@@ -232,15 +232,69 @@ pub fn segreto(nome: &str) -> Option<Vec<u8>> {
 
 // Su Windows i segreti sono cifrati dal sistema (DPAPI): valgono solo su questo computer, e il file lo leggono solo l'utente,
 // gli amministratori e il servizio. Nella versione portatile, senza servizio, li apre solo l'utente che li ha scritti.
-// su macOS e Linux il file è leggibile solo dall'utente (permessi 600).
+// Su macOS e Linux sono cifrati con una chiave legata a questo computer e a un file casuale leggibile solo dall'utente:
+// il file dei segreti da solo, per esempio finito in un backup o copiato altrove, non basta a leggerli. Il servizio deve
+// poterli aprire senza nessuno davanti, quindi chi è già dentro l'account può arrivarci.
+#[cfg(not(windows))]
+const SEGNO: &[u8] = b"WB1\0";
+
+#[cfg(not(windows))]
+fn chiave_segreti() -> Esito<aes_gcm::Aes256Gcm> {
+    use aes_gcm::KeyInit;
+    let p = cartella().join("segreti.sale");
+    let sale = match fs::read(&p) {
+        Ok(s) if s.len() == 32 => s,
+        _ => {
+            let s: [u8; 32] = rand::random();
+            scrivi_sicuro(&p, &s).map_err(|e| format!("{}: {e}", p.display()))?;
+            solo_mio(&p, 0o600);
+            s.to_vec()
+        }
+    };
+    let k = blake3::derive_key("wolmuti backup 2026-12 segreti", &[sale, crate::sistema::id_computer().into_bytes()].concat());
+    Ok(aes_gcm::Aes256Gcm::new(&k.into()))
+}
 #[cfg(not(windows))]
 fn proteggi(v: &[u8]) -> Esito<Vec<u8>> {
-    Ok(v.to_vec())
+    use aes_gcm::aead::Aead;
+    let nonce: [u8; 12] = rand::random();
+    let c = chiave_segreti()?.encrypt(&nonce.into(), v).map_err(|e| e.to_string())?;
+    Ok([SEGNO, &nonce, &c].concat())
 }
 #[cfg(not(windows))]
 fn sproteggi(v: &[u8]) -> Option<Vec<u8>> {
-    Some(v.to_vec())
+    use aes_gcm::aead::Aead;
+    // Fino alla 0.1.0-beta.4 erano in chiaro: `cifra_vecchi` li converte al primo avvio.
+    let Some(resto) = v.strip_prefix(SEGNO) else { return Some(v.to_vec()) };
+    let (nonce, c) = resto.split_at_checked(12)?;
+    chiave_segreti().ok()?.decrypt(aes_gcm::Nonce::from_slice(nonce), c).ok()
 }
+/// Cifra i segreti scritti in chiaro dalle versioni fino alla 0.1.0-beta.4.
+pub fn cifra_vecchi() {
+    #[cfg(not(windows))]
+    {
+        let in_chiaro = |v: &String| B64.decode(v).is_ok_and(|b| !b.starts_with(SEGNO));
+        if !leggi::<Segreti>("segreti.json").is_ok_and(|s| s.valori.values().any(in_chiaro)) {
+            return;
+        }
+        let _b = esclusiva();
+        let r = leggi::<Segreti>("segreti.json").and_then(|mut s| {
+            for v in s.valori.values_mut().filter(|v| in_chiaro(v)) {
+                *v = B64.encode(proteggi(&B64.decode(&*v).unwrap_or_default())?);
+            }
+            salva("segreti.json", &s)
+        });
+        if let Err(e) = r {
+            crate::servizi::log("ERRORE", &e);
+        }
+    }
+}
+
+/// Cancella impostazioni, cronologia, registro e segreti. I backup sono altrove e non si toccano.
+pub fn cancella() -> Esito<()> {
+    fs::remove_dir_all(cartella()).map_err(|e| format!("{}: {e}", cartella().display()))
+}
+
 #[cfg(windows)]
 fn proteggi(v: &[u8]) -> Esito<Vec<u8>> {
     dpapi(v, true).ok_or_else(|| "DPAPI".into())

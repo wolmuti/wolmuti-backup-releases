@@ -50,6 +50,11 @@ pub fn blocca(dir: &Path) -> bool {
     if cfg!(windows) {
         // S-1-1-0 = Everyone, uguale in tutte le lingue. DE/DC eliminare, WD/AD scrivere, WA/WEA attributi.
         comando("icacls", &["/deny", "*S-1-1-0:(OI)(CI)(DE,DC,WD,AD,WA,WEA)", "/Q"], dir);
+        // Chi può «eliminare i figli» della cartella sopra potrebbe comunque spostare o rinominare questa: lì si nega solo
+        // quello. Ciò che non è bloccato si elimina come sempre, con il permesso di eliminare che ha per conto suo.
+        if let Some(sopra) = dir.parent() {
+            comando("icacls", &["/deny", "*S-1-1-0:(DC)", "/Q"], sopra);
+        }
     } else if cfg!(target_os = "macos") {
         comando("chflags", &["-R", "uchg"], dir);
     } else {

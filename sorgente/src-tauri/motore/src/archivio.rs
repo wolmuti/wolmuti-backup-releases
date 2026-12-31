@@ -7,7 +7,7 @@
 //!
 //! Un backup in corso sta in <id>.parziale e prende il nome definitivo solo quando è completo.
 
-use crate::{Esito, lingua::tr, modelli::*};
+use crate::{Esito, lingua::{tr, trv}, modelli::*};
 use aes_gcm::{
     Aes256Gcm, KeyInit, Nonce,
     aead::{Aead, Payload},
@@ -158,7 +158,7 @@ pub fn decifra(chiave: &Chiave, dati: &[u8], contesto: &[u8]) -> Option<Vec<u8>>
 }
 
 pub fn danneggiato(cosa: &str) -> String {
-    tr(&format!("Dati del backup danneggiati o illeggibili ({cosa})"), &format!("Backup data damaged or unreadable ({cosa})"))
+    trv("archivio.dati_del_backup_danneggiati_o", &[&cosa])
 }
 
 /// Scrive un file in modo che, anche se manca la corrente, resti o la versione vecchia o quella nuova.
@@ -180,7 +180,7 @@ impl Archivio {
 
     pub fn crea(cartella: &Path, nome: &str, origine: Origine, password: Option<&str>) -> Esito<Archivio> {
         fs::create_dir_all(cartella.join("punti"))
-            .map_err(|e| tr(&format!("Non riesco a scrivere in {}: {e}", cartella.display()), &format!("Cannot write to {}: {e}", cartella.display())))?;
+            .map_err(|e| trv("archivio.non_riesco_a_scrivere_in", &[&cartella.display(), &e]))?;
         let mut chiave = None;
         let mut protezione = None;
         if let Some(pw) = password {
@@ -191,7 +191,7 @@ impl Archivio {
             chiave = Some(k);
             protezione = Some(p);
         }
-        let intestazione = Intestazione { programma: "Universal Backup by wolmuti".into(), formato: VERSIONE_FORMATO, nome: nome.into(), origine, protezione };
+        let intestazione = Intestazione { programma: "Wolmuti Backup".into(), formato: VERSIONE_FORMATO, nome: nome.into(), origine, protezione };
         scrivi_sicuro(&cartella.join("archivio.json"), &serde_json::to_vec_pretty(&intestazione).unwrap()).map_err(|e| e.to_string())?;
         Ok(Archivio { cartella: cartella.into(), intestazione, chiave })
     }
@@ -199,12 +199,11 @@ impl Archivio {
     /// Apre un archivio; se è protetto la chiave manca finché non si chiama `sblocca` o `con_chiave`.
     pub fn apri(cartella: &Path) -> Esito<Archivio> {
         let b = fs::read(cartella.join("archivio.json")).map_err(|_| {
-            tr(&format!("In {} non c'è un backup di Universal Backup, oppure il disco non è collegato", cartella.display()),
-               &format!("There is no Universal Backup archive in {}, or the drive is not connected", cartella.display()))
+            trv("archivio.in_non_c_e_un", &[&cartella.display()])
         })?;
         let intestazione: Intestazione = serde_json::from_slice(&b).map_err(|_| danneggiato("archivio.json"))?;
         if intestazione.formato > VERSIONE_FORMATO {
-            return Err(tr("Questo backup è stato fatto con una versione più recente del programma: aggiorna Universal Backup", "This backup was made with a newer version of the program: update Universal Backup"));
+            return Err(tr("archivio.questo_backup_e_stato_fatto"));
         }
         Ok(Archivio { cartella: cartella.into(), intestazione, chiave: None })
     }
@@ -216,14 +215,14 @@ impl Archivio {
     pub fn sblocca(&mut self, password: &str) -> Esito<()> {
         let Some(p) = &self.intestazione.protezione else { return Ok(()) };
         let c = B64.decode(&p.chiave).map_err(|_| danneggiato("archivio.json"))?;
-        let k = decifra(&deriva(password, p)?, &c, b"chiave").ok_or_else(|| tr("Password errata", "Wrong password"))?;
+        let k = decifra(&deriva(password, p)?, &c, b"chiave").ok_or_else(|| tr("archivio.password_errata"))?;
         self.chiave = Some(k.try_into().map_err(|_| danneggiato("archivio.json"))?);
         Ok(())
     }
 
     pub fn pronto(&self) -> Esito<()> {
         if self.cifrato() && self.chiave.is_none() {
-            return Err(tr("Serve la password del backup", "The backup password is required"));
+            return Err(tr("archivio.serve_la_password_del_backup"));
         }
         Ok(())
     }
@@ -368,9 +367,9 @@ impl<'a> Scrittore<'a> {
 
 fn errore_scrittura(e: std::io::Error) -> String {
     if e.kind() == std::io::ErrorKind::StorageFull {
-        return tr("Spazio esaurito nella destinazione", "The destination is full");
+        return tr("archivio.spazio_esaurito_nella_destinazione");
     }
-    tr(&format!("Scrittura nella destinazione non riuscita: {e}"), &format!("Writing to the destination failed: {e}"))
+    trv("archivio.scrittura_nella_destinazione_non_riuscita", &[&e])
 }
 
 /// Legge i blocchi, controllando sempre che il contenuto corrisponda all'impronta.
@@ -402,7 +401,7 @@ impl Lettore {
                 _ => self.arch.dir_punto(id),
             };
             let f = File::open(dir.join(format!("dati-{:05}.ubp", pezzo.k)))
-                .map_err(|e| tr(&format!("Manca una parte del backup ({nome}): {e}"), &format!("Part of the backup is missing ({nome}): {e}")))?;
+                .map_err(|e| trv("archivio.manca_una_parte_del_backup", &[&nome, &e]))?;
             self.aperti.insert(chiave.clone(), f);
         }
         let f = self.aperti.get_mut(&chiave).unwrap();

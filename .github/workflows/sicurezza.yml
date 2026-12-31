@@ -1,0 +1,21 @@
+# Ogni lunedì cerca problemi noti nei componenti usati e password dimenticate. Se trova qualcosa il controllo fallisce e GitHub avvisa per email.
+name: Controllo di sicurezza settimanale
+on:
+  workflow_dispatch:
+  schedule: [{ cron: "0 6 * * 1" }]
+permissions:
+  contents: read
+jobs:
+  controllo:
+    runs-on: ubuntu-24.04
+    defaults:
+      run: { working-directory: sorgente }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with: { node-version: lts/* }
+      - run: npm ci && npm audit --audit-level=high
+      - run: cargo install cargo-audit --locked -q && cd src-tauri && cargo audit
+        if: always()
+      - run: docker run --rm -v "$GITHUB_WORKSPACE:/r" ghcr.io/gitleaks/gitleaks:v8.30.0 dir /r --redact --no-banner
+        if: always()

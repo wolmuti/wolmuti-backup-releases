@@ -1,6 +1,5 @@
 [Desktop Entry]
 Type=Application
-Name=Universal Backup
-Name[it]=Universal Backup
+Name=Wolmuti Backup
 Exec=ub-apri
 Icon=/usr/share/ub/wolmuti.png

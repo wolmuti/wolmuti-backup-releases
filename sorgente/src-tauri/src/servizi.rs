@@ -1,7 +1,7 @@
 //! Servizi di wolmuti.com (gli stessi di Gestionale Base: modulo WordPress «Software wolmuti»), registro degli errori e segnalazioni.
 //! Nomi, percorsi e contenuto dei file salvati non vengono mai inviati, salvo il registro allegato dall'utente a una segnalazione.
 use crate::dati::{self, VERSIONE};
-use motore::{Esito, lingua::{corrente, tr}};
+use motore::{Esito, lingua::{corrente, tr, trv}};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::fs::{self, OpenOptions};
@@ -119,26 +119,26 @@ pub struct Testo {
 
 pub fn componi(s: &Segnalazione) -> Testo {
     let log = if s.includi_log { format!("\n\n----- LOG -----\n{}", coda_log()) } else { String::new() };
+    let tipo = match s.tipo.as_str() { "problema" => tr("servizi.problema"), "idea" => tr("servizi.idea"), _ => tr("servizi.opinione") };
+    let versione = format!("{VERSIONE} (beta{})", if dati::portatile() { ", portable" } else { "" });
+    let sistema = format!("{} {}", os(), std::env::consts::ARCH);
     Testo {
-        oggetto: format!("[Universal Backup {VERSIONE} BETA] {}", s.tipo),
-        testo: format!(
-            "Tipo: {}\nNome: {}\nEmail di risposta: {}\nVersione: {VERSIONE} (beta{})\nSistema: {} {}\nLingua: {}\n\n{}{log}",
-            s.tipo, s.nome, s.email, if dati::portatile() { ", portatile" } else { "" }, os(), std::env::consts::ARCH, corrente(), s.messaggio.trim()
-        ),
+        oggetto: format!("[Wolmuti Backup {VERSIONE} BETA] {tipo}"),
+        testo: trv("servizi.testo_segnalazione", &[&tipo, &s.nome, &s.email, &versione, &sistema, &corrente(), &s.messaggio.trim()]) + &log,
     }
 }
 
 /// Invia la segnalazione a support@wolmuti.com passando dal sito; restituisce il suo numero.
 pub fn segnala(s: &Segnalazione) -> Esito<u64> {
     if s.messaggio.trim().len() < 5 {
-        return Err(tr("Scrivi almeno qualche parola.", "Please write a few words."));
+        return Err(tr("servizi.scrivi_almeno_qualche_parola"));
     }
     let t = componi(s);
     let r = invia("/feedback", &json!({
         "app": APP, "versione": VERSIONE, "os": os(), "arch": std::env::consts::ARCH, "lingua": corrente(), "tipo": s.tipo, "nome": s.nome,
         "email": s.email, "messaggio": s.messaggio.trim(), "oggetto": t.oggetto, "testo": t.testo,
     }))
-    .map_err(|e| tr(&format!("Invio non riuscito ({e}). Usa il tuo programma di posta oppure salva su file."), &format!("Sending failed ({e}). Use your email program or save to a file.")))?;
+    .map_err(|e| trv("servizi.invio_non_riuscito_usa_il", &[&e]))?;
     log("INFO", &format!("Segnalazione inviata ({})", s.tipo));
     Ok(r["id"].as_u64().unwrap_or(0))
 }

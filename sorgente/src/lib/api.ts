@@ -126,6 +126,8 @@ export interface Stato {
   portatile: boolean;
   amministratore: boolean;
   condizioni_accettate: boolean;
+  /** Ha già accettato una versione precedente delle condizioni. */
+  condizioni_cambiate: boolean;
   statistiche_uso: boolean;
   statistiche_installazione: boolean;
   cartella_dati: string;
@@ -179,6 +181,7 @@ export const api = {
   avvioAutomatico: (attivo: boolean) => call<void>("imposta_avvio", { attivo }),
   chiusura: (esce: boolean) => call<void>("imposta_chiusura", { esce }),
   esci: () => call<void>("esci"),
+  preparaDisinstallazione: (cancella: boolean) => call<void>("prepara_disinstallazione", { cancella }),
   percorsoRete: (percorso: string) => call<string>("percorso_rete", { percorso }),
   lavori: () => call<LavoroStato[]>("lavori"),
   salvaLavoro: (lavoro: Lavoro, password: string, passwordRete: string) => call<string>("salva_lavoro", { lavoro, password, passwordRete }),
@@ -224,11 +227,6 @@ export async function salvaCome(nome: string): Promise<string | null> {
   if (!isTauri()) return null;
   const { save } = await import("@tauri-apps/plugin-dialog");
   return save({ defaultPath: nome });
-}
-export async function conferma(testo: string): Promise<boolean> {
-  if (!isTauri()) return window.confirm(testo);
-  const { ask } = await import("@tauri-apps/plugin-dialog");
-  return ask(testo, { title: "Universal Backup", kind: "warning" });
 }
 export async function apriUrl(url: string) {
   if (!isTauri()) return void window.open(url, "_blank");

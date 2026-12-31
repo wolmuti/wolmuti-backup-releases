@@ -5,7 +5,7 @@ const tratti = {
   clona: "M9 8h11v12H9zM15 8V4H4v12h5M12.5 16.8h.01",
   emergenza: "M12 3l8 3v5.5c0 4.5-3.3 8-8 9.5-4.7-1.5-8-5-8-9.5V6zM12 8.5v6M9 11.5h6",
   cronologia: "M5 6h14M5 12h14M5 18h9",
-  posta: "M4 6h16v12H4zM4 7l8 6 8-6",
+  guida: "M4 5h16v14H4zM10 9l5 3-5 3z",
   impostazioni: "M4 8h9m5 0h2M4 16h2m5 0h9M15.5 8m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M8.5 16m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0",
   assistenza: "M4 5h16v11h-8l-4 4v-4H4z",
   cartella: "M3 6.5a1 1 0 0 1 1-1h5l2 2.5h9a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z",

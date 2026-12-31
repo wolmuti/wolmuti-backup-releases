@@ -408,7 +408,7 @@ pub fn prepara(f: File, byte: u64, usb: bool) -> Esito<Preparato> {
                 if let Some(a) = d.apri(n, "Windows/System32/config/SYSTEM") {
                     fatto.windows = true;
                     if usb && Registro(&a.b).avvio_usb().is_empty() {
-                        fatto.avvisi.push(tr("Questa versione di Windows potrebbe non partire da una porta USB", "This version of Windows may not start from a USB port"));
+                        fatto.avvisi.push(tr("avvio.questa_versione_di_windows_potrebbe"));
                     }
                     for x in ["LOG1", "LOG2"] {
                         sistemi.extend(d.apri(n, &format!("Windows/System32/config/SYSTEM.{x}")).map(|a| (a, true)));
@@ -439,8 +439,7 @@ pub fn prepara(f: File, byte: u64, usb: bool) -> Esito<Preparato> {
             Tipo::Exfat => {}
             Tipo::BitLocker => {
                 leggibile = false;
-                fatto.avvisi.push(tr("Una partizione è protetta da BitLocker: la copia chiederà la chiave di ripristino e, se è Windows, potrebbe non partire da USB. Per evitarlo clona il disco dal programma aperto in Windows, oppure sospendi prima la protezione",
-                    "A partition is protected by BitLocker: the copy will ask for the recovery key and, if it is Windows, it may not start from USB. To avoid this, clone the disk from the program opened in Windows, or suspend the protection first"));
+                fatto.avvisi.push(tr("avvio.una_partizione_e_protetta_da"));
             }
             Tipo::Luks | Tipo::Altro(_) => {
                 fatto.linux = true;
@@ -452,7 +451,7 @@ pub fn prepara(f: File, byte: u64, usb: bool) -> Esito<Preparato> {
         }
     }
     if !avvio_ok {
-        fatto.avvisi.push(tr("Non ho trovato il programma di avvio UEFI: la copia potrebbe non partire da USB", "The UEFI boot program was not found: the copy may not start from USB"));
+        fatto.avvisi.push(tr("avvio.non_ho_trovato_il_programma"));
     }
 
     // Vecchi e nuovi identificativi, come compaiono nel registro e nella configurazione di avvio.

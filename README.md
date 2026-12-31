@@ -1,20 +1,28 @@
-# Universal Backup (BETA) · by wolmuti
+# Wolmuti Backup (BETA)
 
-Versioni pubbliche di **Universal Backup**, il programma di backup gratuito per Windows, macOS e Linux, in italiano e inglese.
-Public releases of **Universal Backup**, the free backup program for Windows, macOS and Linux, in Italian and English.
+Fino alla versione 0.1.0-beta.4 si chiamava Universal Backup. / Up to version 0.1.0-beta.4 it was called Universal Backup.
 
-**Scarica dal sito / Download from:** https://wolmuti.com/it/universal-backup/ · https://wolmuti.com/en/universal-backup-en/
+- **Italiano** · Programma di backup gratuito per Windows, macOS e Linux, in cinque lingue. [Scarica dal sito](https://wolmuti.com/it/wolmuti-backup/). È una versione di prova, fornita senza garanzie: può contenere errori, non usarla come unica copia dei tuoi dati. Non è ancora firmata digitalmente.
+- **English** · Free backup program for Windows, macOS and Linux, in five languages. [Download from the website](https://wolmuti.com/en/wolmuti-backup-en/). It is a test version, provided without warranty: it may contain bugs, do not use it as the only copy of your data. It is not digitally signed yet.
+- **Français** · Programme de sauvegarde gratuit pour Windows, macOS et Linux, en cinq langues. [Télécharger depuis le site](https://wolmuti.com/fr/wolmuti-backup-fr/). C'est une version d'essai, fournie sans garantie : elle peut contenir des erreurs, ne l'utilisez pas comme seule copie de vos données. Elle n'est pas encore signée numériquement.
+- **Português** · Programa de cópias de segurança gratuito para Windows, macOS e Linux, em cinco línguas. [Transferir do site](https://wolmuti.com/pt/wolmuti-backup-pt/). É uma versão de teste, fornecida sem garantias: pode conter erros, não a use como única cópia dos seus dados. Ainda não está assinada digitalmente.
+- **Español** · Programa de copias de seguridad gratuito para Windows, macOS y Linux, en cinco idiomas. [Descargar desde el sitio](https://wolmuti.com/es/wolmuti-backup-es/). Es una versión de prueba, ofrecida sin garantías: puede contener errores, no la uses como única copia de tus datos. Todavía no está firmada digitalmente.
 
-Ogni versione è nella cartella `v<versione>/`, con le impronte in `SHA256.txt`. Il codice è in `sorgente/`: è pubblico per trasparenza e per compilare le versioni, ma non è open source, valgono le condizioni in `sorgente/legal/LICENZA-LICENSE.txt`.
-Each version is in the `v<version>/` folder, with checksums in `SHA256.txt`. The source is in `sorgente/`: it is public for transparency and to build the releases, but it is not open source, the terms in `sorgente/legal/LICENZA-LICENSE.txt` apply.
+## Che cosa c'è qui / What is here
 
-## ISO di disaster recovery / Disaster recovery ISO
+| | |
+|---|---|
+| `v<versione>/` | I file di ogni versione, con licenza e impronte `SHA256.txt` / Files of each version, with licence and `SHA256.txt` checksums |
+| ramo [`iso`](../../tree/iso) | La ISO avviabile, in parti da 90 MB: dal sito si scarica già riunita / The bootable ISO in 90 MB parts: the website delivers it as one file |
+| [`sorgente/`](sorgente) | Il codice / The source code |
+| [`sorgente/legal/`](sorgente/legal) | Licenza e condizioni in cinque lingue / Licence and terms in five languages |
+| [`THIRD-PARTY.txt`](sorgente/public/THIRD-PARTY.txt) | Componenti di altri autori / Components by other authors |
+| [`SECURITY.md`](SECURITY.md) | Segnalare un problema di sicurezza / Reporting a security problem |
 
-La ISO è nel ramo [`iso`](../../tree/iso), divisa in parti da 90 MB. Dal sito si scarica già riunita.
-The ISO is in the [`iso`](../../tree/iso) branch, split into 90 MB parts. The website delivers it as a single file.
-
-> **BETA**: versione di prova gratuita, fornita senza garanzie; può contenere errori. Non usarla come unica copia dei tuoi dati. Il programma non è ancora firmato digitalmente: la firma arriverà con la versione ufficiale. Licenza e condizioni nel file `LICENZA-LICENSE.txt` di ogni versione e al primo avvio.
->
-> **BETA**: free test version, provided without warranty; it may contain bugs. Do not use it as the only copy of your data. The program is not digitally signed yet: signing will come with the official release. License and terms in each version's `LICENZA-LICENSE.txt` and on first launch.
+Il codice è pubblico per trasparenza e per compilare le versioni, ma non è open source: valgono le condizioni in `sorgente/legal/`.
+The source is public for transparency and to build the releases, but it is not open source: the terms in `sorgente/legal/` apply.
 
 Assistenza / Support: support@wolmuti.com
+
+I nomi di altri prodotti sono citati solo per indicare la compatibilità e appartengono ai rispettivi titolari. Wolmuti non è collegata a loro né approvata da loro.
+The names of other products are mentioned only to indicate compatibility and belong to their respective owners. Wolmuti is not affiliated with them or endorsed by them.

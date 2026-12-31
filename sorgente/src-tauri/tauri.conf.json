@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Universal Backup",
-  "mainBinaryName": "universal-backup",
-  "version": "0.1.0-beta.4",
+  "productName": "Wolmuti Backup",
+  "mainBinaryName": "wolmuti-backup",
+  "version": "0.1.0-beta.5",
   "identifier": "com.wolmuti.universalbackup",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -14,7 +14,7 @@
     "windows": [
       {
         "create": false,
-        "title": "Universal Backup BETA · by wolmuti",
+        "title": "Wolmuti Backup BETA",
         "width": 1180,
         "height": 800,
         "minWidth": 860,
@@ -22,7 +22,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; img-src 'self' data: asset:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost"
+      "csp": "default-src 'self'; img-src 'self' data: asset:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost"
     }
   },
   "bundle": {
@@ -36,11 +36,11 @@
       "icons/icon.ico"
     ],
     "category": "Utility",
-    "shortDescription": "Backup e disaster recovery (BETA) by wolmuti",
-    "copyright": "© 2026 wolmuti",
+    "shortDescription": "Backup, ripristino ed emergenza (BETA)",
+    "copyright": "© 2026 Fly System di Toto Alex – wolmuti",
     "publisher": "wolmuti",
     "homepage": "https://wolmuti.com",
-    "longDescription": "Universal Backup BETA by wolmuti: backup completi, incrementali e differenziali, ripristino di singoli file, cifratura, pianificazione, notifiche email e kit di emergenza. Versione di prova gratuita, in italiano e inglese.",
+    "longDescription": "Wolmuti Backup BETA: backup completi, incrementali e differenziali, ripristino di singoli file, clonazione dei dischi, cifratura, pianificazione, notifiche email e kit di emergenza. Versione di prova gratuita in italiano, inglese, francese, portoghese e spagnolo.",
     "licenseFile": "../legal/LICENZA-LICENSE.txt",
     "windows": {
       "webviewInstallMode": {
@@ -49,7 +49,10 @@
       "nsis": {
         "languages": [
           "English",
-          "Italian"
+          "Italian",
+          "French",
+          "Portuguese",
+          "Spanish"
         ],
         "displayLanguageSelector": false,
         "installMode": "perMachine",
@@ -60,6 +63,36 @@
     "macOS": {
       "minimumSystemVersion": "11.0",
       "signingIdentity": "-"
+    },
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/bin/universal-backup": "linux/universal-backup"
+        },
+        "provides": [
+          "universal-backup"
+        ],
+        "conflicts": [
+          "universal-backup"
+        ],
+        "replaces": [
+          "universal-backup"
+        ]
+      },
+      "rpm": {
+        "files": {
+          "/usr/bin/universal-backup": "linux/universal-backup"
+        },
+        "provides": [
+          "universal-backup"
+        ],
+        "conflicts": [
+          "universal-backup"
+        ],
+        "obsoletes": [
+          "universal-backup"
+        ]
+      }
     }
   },
   "plugins": {

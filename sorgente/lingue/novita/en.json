@@ -1,0 +1,21 @@
+{
+ "versione": "0.1.0-beta.5",
+ "aggiunto": [
+  "Three more languages: French, Portuguese and Spanish, for the licence and the manual too.",
+  "Dark theme: it follows the computer or you choose it in Settings.",
+  "Guide and videos: getting started and the full manual, even without internet.",
+  "Before sending a report you see everything that is sent.",
+  "Packages for computers with an ARM64 processor, Windows and Linux.",
+  "List of the components by other authors with their licences, in Support.",
+  "Settings helps you uninstall and asks whether to delete the program data too."
+ ],
+ "modificato": [
+  "The program is now called Wolmuti Backup. Settings, backups and passwords stay where they are.",
+  "Window, colours and fonts shared by all wolmuti programs.",
+  "Email notifications are now in Settings.",
+  "Terms updated with the company details: they must be accepted again. Meanwhile scheduled backups continue.",
+  "The error log is attached only if you choose so.",
+  "On Mac and Linux saved passwords are now encrypted, as on Windows."
+ ],
+ "risolto": []
+}

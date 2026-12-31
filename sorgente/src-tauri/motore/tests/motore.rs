@@ -217,7 +217,9 @@ fn immutabili() {
     let dir = a.dir_punto(&primi[0].punto.id);
     let f = dir.join("dati-00001.ubp");
     if primi[0].bloccato {
-        assert!(fs::write(&f, "rovinato").is_err() && fs::remove_file(&f).is_err() && fs::rename(&dir, d.join("via")).is_err() | cfg!(unix));
+        assert!(fs::write(&f, "rovinato").is_err(), "scrittura");
+        assert!(fs::remove_file(&f).is_err(), "eliminazione");
+        assert!(fs::rename(&dir, d.join("via")).is_err() | cfg!(unix), "spostamento");
     }
     assert!(verifica(&a, &primi[5].punto.id, &Silenzioso::default()).unwrap().avvisi.is_empty());
     // Alla scadenza la pulizia riprende, tranne per ciò che serve a un backup ancora protetto.

@@ -2,5 +2,8 @@
 Type=Application
 Name=Files
 Name[it]=File
+Name[fr]=Fichiers
+Name[pt]=Ficheiros
+Name[es]=Archivos
 Exec=pcmanfm /media
 Icon=system-file-manager

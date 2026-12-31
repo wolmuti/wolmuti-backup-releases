@@ -1,4 +1,4 @@
-//! Universal Backup by wolmuti: comandi per l'interfaccia e modalità senza finestra per i backup pianificati.
+//! Wolmuti Backup: comandi per l'interfaccia e modalità senza finestra per i backup pianificati.
 mod aggiorna;
 mod avvisi;
 mod console;
@@ -16,6 +16,7 @@ use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
+use tauri::Manager;
 
 #[derive(Serialize)]
 struct Stato {
@@ -24,6 +25,8 @@ struct Stato {
     portatile: bool,
     amministratore: bool,
     condizioni_accettate: bool,
+    /// Ha già accettato una versione precedente: la finestra spiega perché le chiede di nuovo.
+    condizioni_cambiate: bool,
     statistiche_uso: bool,
     statistiche_installazione: bool,
     cartella_dati: String,
@@ -56,7 +59,7 @@ fn stato() -> Esito<Stato> {
     let c = dati::config()?;
     Ok(Stato {
         versione: dati::VERSIONE, os: servizi::os(), portatile: dati::portatile(), amministratore: sistema::amministratore(),
-        condizioni_accettate: c.condizioni >= dati::VERSIONE_CONDIZIONI, statistiche_uso: c.statistiche_uso, statistiche_installazione: c.statistiche_installazione,
+        condizioni_accettate: c.condizioni >= dati::VERSIONE_CONDIZIONI, condizioni_cambiate: c.condizioni > 0, statistiche_uso: c.statistiche_uso, statistiche_installazione: c.statistiche_installazione,
         cartella_dati: dati::cartella().display().to_string(), registro: servizi::percorso_log().display().to_string(), computer: sistema::computer(),
         servizio: servizio::stato(), solo_con_accesso: servizio::esclusi(), avvio_automatico: c.avvio_automatico == Some(true), chiudi_esce: c.chiudi_esce,
         accesso_disco: sistema::accesso_disco(),
@@ -87,7 +90,7 @@ fn imposta_statistiche(installazione: bool, uso: bool) -> Esito<()> {
 fn imposta_servizio(attivo: bool) -> Esito<()> {
     if attivo {
         if dati::portatile() {
-            return Err(tr("La versione portatile non ha un servizio: tienila aperta, oppure usa quella da installare", "The portable version has no service: keep it open, or use the installable one"));
+            return Err(tr("lib.la_versione_portatile_non_ha"));
         }
         return operazioni::attiva_servizio();
     }
@@ -106,6 +109,28 @@ fn imposta_chiusura(esce: bool) -> Esito<()> {
 #[tauri::command(async)]
 fn esci(app: tauri::AppHandle) {
     finestra::esci(&app);
+}
+/// Su macOS e Linux, dove non c'è un disinstallatore: spegne servizio e avvio automatico, cancella i dati se richiesto ed esce.
+#[tauri::command(async)]
+fn prepara_disinstallazione(app: tauri::AppHandle, cancella: bool) -> Esito<()> {
+    if operazioni::progresso().attivo {
+        return Err(tr("operazioni.c_e_gia_un_operazione"));
+    }
+    servizio::disattiva()?;
+    sistema::avvio_automatico(false, &dati::eseguibile())?;
+    dati::modifica(|c| {
+        c.pianificatore = Some(false);
+        c.avvio_automatico = Some(false);
+    })?;
+    if cancella {
+        dati::cancella()?;
+        // Lingua e tema scelti nella finestra.
+        for d in [app.path().app_local_data_dir(), app.path().app_cache_dir()].into_iter().flatten() {
+            let _ = std::fs::remove_dir_all(d);
+        }
+    }
+    finestra::esci(&app);
+    Ok(())
 }
 /// "Z:\\Backup" diventa "\\\\server\\Backup", che vale anche per il servizio.
 #[tauri::command(async)]
@@ -230,7 +255,7 @@ fn ripristina(aperti: tauri::State<Aperti>, percorso: String, punto: String, sel
     operazioni::avvia_altro(aperti.archivio(&percorso)?, "ripristino", &id, move |a, o| {
         let d = (!destinazione.is_empty()).then(|| PathBuf::from(destinazione));
         if selezione.iter().any(|s| s.contains(contenuto::SEPARA)) {
-            let d = d.ok_or_else(|| tr("Scegli in quale cartella ripristinare", "Choose which folder to restore to"))?;
+            let d = d.ok_or_else(|| tr("lib.scegli_in_quale_cartella_ripristinare"))?;
             return contenuto::ripristina(a, &punto, &selezione, &d, conflitto, o);
         }
         ripristino::ripristina(a, &punto, &selezione, d.as_deref(), conflitto, o)
@@ -239,7 +264,7 @@ fn ripristina(aperti: tauri::State<Aperti>, percorso: String, punto: String, sel
 #[tauri::command(async)]
 fn scrivi_immagine(aperti: tauri::State<Aperti>, percorso: String, punto: String, elemento: String, disco: String) -> Esito<()> {
     let a = aperti.archivio(&percorso)?;
-    let d = sistema::dischi(&[&a.cartella])?.into_iter().flat_map(|d| d.partizioni.clone().into_iter().chain([d])).find(|d| d.percorso == disco).ok_or_else(|| tr("Disco non trovato", "Disk not found"))?;
+    let d = sistema::dischi(&[&a.cartella])?.into_iter().flat_map(|d| d.partizioni.clone().into_iter().chain([d])).find(|d| d.percorso == disco).ok_or_else(|| tr("lib.disco_non_trovato"))?;
     d.libero()?;
     let id = punto.clone();
     operazioni::avvia_altro(a, "ripristino", &id, move |a, o| {
@@ -344,7 +369,7 @@ fn finestra(nascosto: bool) {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            stato, lingua, accetta_condizioni, imposta_statistiche, imposta_servizio, imposta_avvio, imposta_chiusura, esci, percorso_rete, lavori, salva_lavoro, elimina_lavoro, avvia_backup, annulla, progresso,
+            stato, lingua, accetta_condizioni, imposta_statistiche, imposta_servizio, imposta_avvio, imposta_chiusura, prepara_disinstallazione, esci, percorso_rete, lavori, salva_lavoro, elimina_lavoro, avvia_backup, annulla, progresso,
             cronologia, apri_archivio, elenca, cerca, ripristina, scrivi_immagine, verifica, smtp_leggi, smtp_salva, smtp_prova, crea_kit, dischi, clona, riapri_amministratore, immagine_windows,
             feedback_invia, feedback_testo, salva_testo, registro_leggi, cerca_aggiornamento, installa_aggiornamento
         ])
@@ -364,13 +389,9 @@ fn da_amministratore(r: Esito<()>) -> i32 {
     r.is_err() as i32
 }
 
-const AIUTO: &str = "Universal Backup by wolmuti
-
-  universal-backup                              apre la finestra / opens the window
-  universal-backup --ciclo                      resta attivo ed esegue i backup pianificati / stays active and runs the scheduled backups
-  universal-backup --pianificati                esegue quelli previsti a quest'ora ed esce / runs the ones that are due and exits
-  universal-backup --esegui NOME [TIPO]         esegue un backup (full, incrementale, differenziale) / runs one backup
-  universal-backup --versione                   versione / version";
+fn aiuto() -> String {
+    format!("Wolmuti Backup\n\n{}", tr("lib.aiuto"))
+}
 
 /// Punto di ingresso: finestra, oppure comando senza finestra. Restituisce il codice di uscita.
 pub fn avvia() -> i32 {
@@ -381,6 +402,7 @@ pub fn avvia() -> i32 {
     }));
     if let Ok(c) = dati::config() {
         lingua::imposta(&c.lingua);
+        dati::cifra_vecchi();
     }
     let a: Vec<String> = std::env::args().skip(1).collect();
     match a.first().map(String::as_str) {
@@ -395,9 +417,9 @@ pub fn avvia() -> i32 {
         #[cfg(windows)]
         Some("--servizio") => servizio::ospita(),
         #[cfg(windows)]
-        Some("--servizio-installa") => da_amministratore(a.get(1).ok_or(AIUTO.to_string()).and_then(|c| servizio::installa(c, &a[2..]))),
+        Some("--servizio-installa") => da_amministratore(a.get(1).ok_or(aiuto()).and_then(|c| servizio::installa(c, &a[2..]))),
         #[cfg(windows)]
-        Some("--servizio-togli") => da_amministratore(a.get(1).ok_or(AIUTO.to_string()).and_then(|c| servizio::togli(c))),
+        Some("--servizio-togli") => da_amministratore(a.get(1).ok_or(aiuto()).and_then(|c| servizio::togli(c))),
         #[cfg(windows)]
         Some("--servizio-ferma") => da_amministratore(servizio::arresta()),
         #[cfg(windows)]
@@ -405,12 +427,12 @@ pub fn avvia() -> i32 {
         Some("--esegui") => {
             let r = (|| {
                 let c = dati::config()?;
-                if c.condizioni < dati::VERSIONE_CONDIZIONI {
-                    return Err(tr("Apri prima il programma e accetta le condizioni d'uso", "Open the program first and accept the terms of use"));
+                if c.condizioni == 0 {
+                    return Err(tr("lib.apri_prima_il_programma_e"));
                 }
                 let nome = a.get(1).cloned().unwrap_or_default();
-                let l = c.lavori.iter().find(|l| l.nome == nome || l.id == nome).ok_or_else(|| tr("Backup non trovato", "Backup not found"))?;
-                let tipo = a.get(2).map(|t| serde_json::from_value(serde_json::json!(t))).transpose().map_err(|_| AIUTO.to_string())?;
+                let l = c.lavori.iter().find(|l| l.nome == nome || l.id == nome).ok_or_else(|| tr("operazioni.backup_non_trovato"))?;
+                let tipo = a.get(2).map(|t| serde_json::from_value(serde_json::json!(t))).transpose().map_err(|_| aiuto())?;
                 operazioni::backup(&l.id, tipo, false)
             })();
             match r {
@@ -434,7 +456,7 @@ pub fn avvia() -> i32 {
         }
         // macOS può aggiungere un proprio argomento all'avvio.
         Some(x) if !x.starts_with("-psn") => {
-            println!("{AIUTO}");
+            println!("{}", aiuto());
             if x == "--help" || x == "--aiuto" { 0 } else { 2 }
         }
         _ => {

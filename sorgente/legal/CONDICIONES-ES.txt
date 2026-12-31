@@ -1,0 +1,53 @@
+WOLMUTI BACKUP (BETA)
+LICENCIA DE USO, CONDICIONES DE LA VERSIÓN BETA Y EXCLUSIÓN DE RESPONSABILIDAD
+Versión de las condiciones: 2 - diciembre de 2026
+© 2026 Fly System di Toto Alex – wolmuti
+
+Al instalar, iniciar o usar Wolmuti Backup (el «Software») aceptas estas condiciones. Si no las aceptas, no instales ni uses el Software.
+
+1. TITULAR
+El Software está desarrollado y distribuido con el nombre wolmuti por Fly System di Toto Alex, Via Sant'Antonio 26, 35011 Campodarsego (PD), Italia, número de IVA IT04244390284 («wolmuti», «nosotros»). Contactos: support@wolmuti.com – sitio web: wolmuti.com.
+
+2. LICENCIA GRATUITA
+wolmuti te concede una licencia gratuita, no exclusiva, intransferible y revocable para instalar y usar el Software, también para tu actividad profesional o empresarial y para asistir a tus clientes. No puedes vender, alquilar ni distribuir el Software como un producto tuyo, ni eliminar las referencias a wolmuti. Todos los derechos no concedidos expresamente siguen siendo de wolmuti. La revocación o el fin de la beta no te impiden usar la versión que tienes para restaurar las copias ya hechas.
+
+3. VERSIÓN BETA
+El Software es una versión BETA, es decir, de prueba y todavía en desarrollo. Puede contener errores, funcionar de forma distinta de la prevista, no copiar todos los archivos, producir copias incompletas o que no se puedan restaurar, ralentizar o bloquear el ordenador y causar la pérdida o el deterioro de datos.
+
+4. NO LO USES COMO ÚNICA COPIA
+Mientras el Software esté en versión beta conserva siempre al menos otra copia de tus datos, hecha con una herramienta distinta y guardada en otro soporte. Comprueba con regularidad el resultado de las copias y haz pruebas periódicas de restauración. La inmutabilidad de las copias y el control de los cambios sospechosos reducen los riesgos, pero no garantizan la protección contra virus, ransomware o quien tenga el control del ordenador. Las funciones que escriben una imagen en un disco BORRAN TODO SU CONTENIDO: comprueba con atención el disco elegido.
+
+5. NINGUNA GARANTÍA
+El Software se ofrece gratuitamente «tal cual» y «según disponibilidad». En los límites máximos permitidos por la ley, wolmuti no da ninguna garantía, expresa o implícita, entre ellas las de funcionamiento sin errores ni interrupciones, de integridad y posibilidad de restauración de las copias, de ejecución de las copias programadas, de entrega de los avisos, de idoneidad para un fin concreto, de compatibilidad con tu ordenador o con otros programas, o de cumplimiento de obligaciones legales o contractuales de conservación de datos.
+
+6. LIMITACIÓN DE RESPONSABILIDAD
+En los límites máximos permitidos por la ley, wolmuti, sus titulares, colaboradores y proveedores no son responsables de ningún daño, directo o indirecto, derivado de la instalación, del uso o de la imposibilidad de usar el Software, entre otros a modo de ejemplo: pérdida, alteración, falta de copia, falta de restauración o divulgación de datos; avisos no enviados o no recibidos; daños al ordenador, al sistema operativo, a los discos o a otros programas; costes de recuperación de datos; interrupción de la actividad, lucro cesante, sanciones o daños a la imagen. Quedan a salvo los casos de dolo o culpa grave y cualquier otro caso en que la responsabilidad no pueda excluirse o limitarse por ley, incluidos los derechos irrenunciables reconocidos a los consumidores.
+
+7. RESPONSABILIDAD DEL USUARIO
+Eres responsable de elegir qué guardar, de las exclusiones, del destino y del número de copias que conservar (las más antiguas se eliminan), de comprobar los resultados, de custodiar los soportes y el kit de emergencia y de los comandos que pides al Software que ejecute antes y después de las copias. Si proteges una copia con una contraseña y la pierdes, LOS DATOS NO SE PUEDEN RECUPERAR, ni siquiera por wolmuti. Si guardas datos de otras personas debes estar autorizado a hacerlo y respetar las normas sobre protección de datos personales: para esos datos el responsable o el encargado del tratamiento eres tú, no wolmuti.
+
+8. FIRMA DIGITAL DEL PROGRAMA
+En esta fase beta el programa y su instalador todavía NO están firmados digitalmente con un certificado reconocido por Microsoft y Apple. Por eso Windows (SmartScreen) y macOS (Gatekeeper) pueden mostrar un aviso como «editor desconocido» o «desarrollador no identificado»: es normal en los programas no firmados. La firma llegará con la versión oficial. Las actualizaciones instaladas desde dentro del programa, en cambio, se verifican con una clave de wolmuti. Descarga el Software solo desde wolmuti.com: wolmuti no responde de copias obtenidas de otras fuentes o modificadas por terceros.
+
+9. DATOS, ESTADÍSTICAS Y MENSAJES
+a) Tus archivos y tus copias se quedan en tus ordenadores y en los destinos que eliges: wolmuti no los recibe y no puede leerlos.
+b) En cada instalación o actualización, después de aceptar estas condiciones, el Software envía a wolmuti un mensaje anónimo usado solo para estadísticas internas: nombre y versión del programa, versión anterior, sistema operativo, arquitectura del procesador, idioma y el país indicado en la configuración regional del ordenador. La dirección IP no se registra y el mensaje no contiene códigos de identificación. Puedes desactivarlo en Ajustes > Estadísticas.
+c) Las estadísticas de uso diarias (con un código aleatorio de la instalación) se envían solo si las activas tú; puedes desactivarlas cuando quieras: el código se borra también del servidor.
+d) El Software comprueba en el sitio wolmuti.com si hay una versión nueva, sin enviar datos personales.
+e) Si envías un mensaje («Asistencia»), wolmuti recibe el texto que escribes, el nombre y el correo que indicas (opcionales), la versión y el sistema operativo y, solo si lo eliges, el registro de errores del programa, que puede contener nombres y rutas de archivos pero no su contenido. Usamos estos datos solo para responder y mejorar el Software. Para información o eliminación: support@wolmuti.com.
+f) Los avisos por correo salen de tu ordenador a través del servidor de correo que configuras tú: no pasan por wolmuti. Las contraseñas que guardas se quedan en tu ordenador.
+
+10. COMPONENTES DE TERCEROS
+El Software incluye componentes de código abierto (entre ellos, en la ISO de arranque, Ubuntu y el núcleo Linux; y además Tauri, React, Zstandard, BLAKE3, RustCrypto y lettre) distribuidos con sus respectivas licencias, que siguen siendo válidas para esos componentes. La lista completa, con autores y licencias, está en el programa en Asistencia > Información y en el archivo THIRD-PARTY.txt. Algunas funciones usan herramientas del sistema operativo, sujetas a las condiciones de sus respectivos fabricantes.
+
+11. CAMBIOS, ACTUALIZACIONES Y FIN DE LA BETA
+wolmuti puede modificar, actualizar, suspender o interrumpir el Software o la versión beta en cualquier momento y puede actualizar estas condiciones: las nuevas condiciones se te mostrarán en el programa y habrá que aceptarlas para seguir usándolo. El Software es gratuito: wolmuti no está obligada a ofrecer asistencia, correcciones o actualizaciones.
+
+12. INDEMNIDAD
+Te comprometes a mantener indemne a wolmuti frente a reclamaciones de terceros derivadas de un uso tuyo del Software contrario a estas condiciones o a la ley, incluida la copia de datos de terceros sin autorización.
+
+13. LEY APLICABLE Y TRIBUNALES
+Estas condiciones se rigen por la ley italiana. Para cualquier controversia son competentes los tribunales de Padua (Padova), Italia, salvo que seas consumidor: en ese caso es competente el tribunal de tu lugar de residencia o domicilio. Si una cláusula resulta inválida, las demás siguen siendo válidas. En caso de diferencias entre los idiomas prevalece el texto italiano.
+
+14. APROBACIÓN ESPECÍFICA
+Conforme a los artículos 1341 y 1342 del Código Civil italiano, el usuario declara aprobar específicamente las siguientes cláusulas: 3 (versión beta), 4 (no usarlo como única copia), 5 (ninguna garantía), 6 (limitación de responsabilidad), 7 (responsabilidad del usuario), 8 (firma digital), 11 (cambios y fin de la beta), 12 (indemnidad), 13 (ley aplicable y tribunales).

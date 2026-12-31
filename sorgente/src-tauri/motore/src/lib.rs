@@ -1,4 +1,4 @@
-//! Motore di Universal Backup. Non dipende dall'interfaccia: lo usano la finestra, i backup pianificati
+//! Motore di Wolmuti Backup. Non dipende dall'interfaccia: lo usano la finestra, i backup pianificati
 //! e, in futuro, l'agente collegato alla console centrale.
 
 pub mod archivio;

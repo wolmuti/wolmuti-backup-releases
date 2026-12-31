@@ -1,5 +1,5 @@
 //! Lettura di dischi e partizioni interi, anche combinando il disco con le copie shadow dei suoi volumi.
-use crate::{Esito, archivio::*, lingua::tr, scansione::Trovato};
+use crate::{Esito, archivio::*, lingua::{tr, trv}, scansione::Trovato};
 use std::fs::File;
 use std::io::{Error, ErrorKind, Read, Result, Seek, SeekFrom};
 use std::path::PathBuf;
@@ -72,8 +72,8 @@ fn leggi_a(f: &mut File, da: u64, b: &mut [u8]) -> Result<usize> {
 impl LettoreDisco {
     pub fn apri(i: &Immagine) -> Esito<Self> {
         let apri = |p: &PathBuf| File::open(p).map_err(|e| {
-            let admin = if e.kind() == ErrorKind::PermissionDenied { tr(". Servono i permessi di amministratore", ". Administrator rights are required") } else { String::new() };
-            tr(&format!("Non riesco a leggere {}: {e}{admin}", i.nome), &format!("Cannot read {}: {e}{admin}", i.nome))
+            let admin = if e.kind() == ErrorKind::PermissionDenied { tr("immagine.servono_i_permessi_di_amministratore") } else { String::new() };
+            trv("immagine.non_riesco_a_leggere", &[&i.nome, &e, &admin])
         });
         let mut tratti = i.tratti.iter().map(|t| Ok((t.inizio, t.inizio + t.byte, apri(&t.da)?))).collect::<Esito<Vec<_>>>()?;
         tratti.sort_by_key(|t| t.0);
@@ -102,7 +102,7 @@ impl LettoreDisco {
                     };
                     if letti < quanti {
                         if a - (qui + letti as u64) > CODA {
-                            return Err(Error::new(ErrorKind::UnexpectedEof, tr("la copia shadow si è interrotta", "the shadow copy was interrupted")));
+                            return Err(Error::new(ErrorKind::UnexpectedEof, tr("immagine.la_copia_shadow_si_e")));
                         }
                         self.dal_disco(qui + letti as u64, &mut buf[fatto + letti..fatto + quanti])?;
                     }
@@ -124,7 +124,7 @@ impl LettoreDisco {
         self.illeggibili += rotti;
         self.di_fila = if rotti == b.len() as u64 { self.di_fila + 1 } else { 0 };
         if self.di_fila > MASSIMO_DI_FILA {
-            return Err(Error::other(tr("il disco non risponde più", "the disk stopped responding")));
+            return Err(Error::other(tr("immagine.il_disco_non_risponde_piu")));
         }
         Ok(())
     }
@@ -147,7 +147,7 @@ fn leggi_fin_dove_si_puo(f: &mut File, da: u64, b: &mut [u8]) -> usize {
 fn a_pezzi(f: &mut File, da: u64, b: &mut [u8]) -> Result<u64> {
     match leggi_a(f, da, b) {
         Ok(n) if n == b.len() => return Ok(0),
-        Ok(_) => return Err(Error::new(ErrorKind::UnexpectedEof, tr("il disco è più piccolo del previsto", "the disk is smaller than expected"))),
+        Ok(_) => return Err(Error::new(ErrorKind::UnexpectedEof, tr("immagine.il_disco_e_piu_piccolo"))),
         Err(e) if e.kind() == ErrorKind::PermissionDenied => return Err(e),
         Err(_) if b.len() <= 4096 => {
             b.fill(0);

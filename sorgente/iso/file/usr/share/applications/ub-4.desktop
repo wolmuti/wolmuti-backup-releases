@@ -2,5 +2,8 @@
 Type=Application
 Name=Partitions
 Name[it]=Partizioni
+Name[fr]=Partitions
+Name[pt]=Partições
+Name[es]=Particiones
 Exec=gparted
 Icon=/usr/share/icons/hicolor/48x48/apps/gparted.png

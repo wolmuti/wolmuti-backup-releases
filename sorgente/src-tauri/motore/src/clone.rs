@@ -1,5 +1,5 @@
 //! Copia diretta di un disco su un altro, anche di dimensione diversa, con rilettura di controllo.
-use crate::{ANNULLATO, Esito, Osservatore, archivio::BLOCCO, contenuto::avvio, immagine::*, lingua::tr, ripristino::Conteggio};
+use crate::{ANNULLATO, Esito, Osservatore, archivio::BLOCCO, contenuto::avvio, immagine::*, lingua::{tr, trv}, ripristino::Conteggio};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom, Write};
 
@@ -103,7 +103,7 @@ pub fn clona(da: &Immagine, mut f: File, spazio: u64, o: &Opzioni, oss: &dyn Oss
     let (fine, gpt) = confini(&primo, da.byte);
     if necessario(fine, &gpt) > spazio {
         let gb = |b: u64| format!("{:.1} GB", b as f64 / 1e9);
-        return Err(tr(&format!("Il disco di destinazione è troppo piccolo: servono {}, ne ha {}", gb(necessario(fine, &gpt)), gb(spazio)), &format!("The target disk is too small: {} are needed, it has {}", gb(necessario(fine, &gpt)), gb(spazio))));
+        return Err(trv("clone.il_disco_di_destinazione_e", &[&gb(necessario(fine, &gpt)), &gb(spazio)]));
     }
     oss.fase("copia", 0, fine);
     let coda = gpt.as_ref().map(|g| adatta_gpt(&mut primo, g, spazio));
@@ -119,10 +119,10 @@ pub fn clona(da: &Immagine, mut f: File, spazio: u64, o: &Opzioni, oss: &dyn Oss
         }
         let n = lettore.leggi(&mut buf).map_err(errore)?.min((fine - pos) as usize);
         if n == 0 {
-            return Err(tr("Il disco da clonare si è interrotto prima della fine", "The source disk ended early"));
+            return Err(tr("clone.il_disco_da_clonare_si"));
         }
         // I settori non si scrivono a metà: le partizioni finiscono sempre su un settore intero.
-        f.write_all(&buf[..n]).map_err(|e| tr(&format!("Il disco di destinazione non accetta i dati: {e}"), &format!("The target disk does not accept the data: {e}")))?;
+        f.write_all(&buf[..n]).map_err(|e| trv("clone.il_disco_di_destinazione_non", &[&e]))?;
         if o.verifica {
             impronte.push(blake3::hash(&buf[..n]));
         }
@@ -137,7 +137,7 @@ pub fn clona(da: &Immagine, mut f: File, spazio: u64, o: &Opzioni, oss: &dyn Oss
     let mut avvisi = vec![];
     if lettore.illeggibili > 0 {
         let kb = lettore.illeggibili.div_ceil(1024);
-        avvisi.push(tr(&format!("Il disco originale ha {kb} KB illeggibili, sostituiti con zeri: alcuni file della copia possono essere danneggiati"), &format!("The source disk has {kb} KB that cannot be read, replaced with zeros: some files in the copy may be damaged")));
+        avvisi.push(trv("clone.il_disco_originale_ha_kb", &[&kb]));
     }
     if o.verifica {
         oss.fase("verifica", 0, fine);
@@ -151,7 +151,7 @@ pub fn clona(da: &Immagine, mut f: File, spazio: u64, o: &Opzioni, oss: &dyn Oss
             let n = (fine - pos).min(BLOCCO as u64) as usize;
             f.read_exact(&mut buf[..n]).map_err(errore)?;
             if blake3::hash(&buf[..n]) != *h {
-                return Err(tr("La copia non corrisponde all'originale: il disco di destinazione è difettoso o ha una capacità falsa. Non usarlo", "The copy does not match the original: the target disk is faulty or has a fake capacity. Do not use it"));
+                return Err(tr("clone.la_copia_non_corrisponde_all"));
             }
             pos += n as u64;
             oss.avanza("", 0, pos);
@@ -160,7 +160,7 @@ pub fn clona(da: &Immagine, mut f: File, spazio: u64, o: &Opzioni, oss: &dyn Oss
     oss.fase("avvio", 0, 0);
     match avvio::prepara(f.try_clone().map_err(errore)?, spazio, o.usb) {
         Ok(p) => avvisi.extend(p.avvisi),
-        Err(e) => avvisi.push(tr(&format!("I dati sono stati copiati, ma non sono riuscito a preparare l'avvio: {e}"), &format!("The data was copied, but preparing the startup failed: {e}"))),
+        Err(e) => avvisi.push(trv("clone.i_dati_sono_stati_copiati", &[&e])),
     }
     f.sync_all().map_err(errore)?;
     Ok(Conteggio { file: 1, byte: fine, avvisi })

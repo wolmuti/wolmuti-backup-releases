@@ -40,7 +40,7 @@ pub fn piu_recente(a: &str, b: &str) -> bool {
 /// Ultima versione pubblicata, se più recente di questa.
 pub fn cerca() -> Esito<Option<Aggiornamento>> {
     let r = servizi::client()?.get(format!("{}/versione", servizi::API)).query(&[("app", servizi::APP)]).send()
-        .map_err(|_| tr("Non riesco a collegarmi a wolmuti.com", "Cannot connect to wolmuti.com"))?;
+        .map_err(|_| tr("aggiorna.non_riesco_a_collegarmi_a"))?;
     // Il programma non è ancora in elenco sul sito: nessun aggiornamento.
     if r.status().as_u16() == 404 {
         return Ok(None);
@@ -61,7 +61,7 @@ pub fn cerca() -> Esito<Option<Aggiornamento>> {
 
 pub async fn installa(app: AppHandle) -> Esito<()> {
     if crate::operazioni::progresso().attivo {
-        return Err(tr("C'è un'operazione in corso: aggiorna quando è finita", "An operation is running: update when it has finished"));
+        return Err(tr("aggiorna.c_e_un_operazione_in"));
     }
     crate::sistema::posto_fisso(&dati::eseguibile())?;
     let mut b = app.updater_builder();
@@ -70,7 +70,7 @@ pub async fn installa(app: AppHandle) -> Esito<()> {
         b = b.target("windows-portable");
     }
     let agg = b.build().map_err(|e| e.to_string())?.check().await.map_err(|e| e.to_string())?
-        .ok_or_else(|| tr("il pacchetto per questo sistema non è ancora disponibile", "the package for this system is not available yet"))?;
+        .ok_or_else(|| tr("aggiorna.il_pacchetto_per_questo_sistema"))?;
     // download() controlla la firma prima di restituire i dati.
     let dati_nuovi = agg.download(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
     if portatile_windows() {

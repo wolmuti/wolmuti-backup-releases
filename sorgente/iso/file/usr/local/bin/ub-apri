@@ -1,2 +1,2 @@
 #!/bin/sh
-pgrep -x universal-backup > /dev/null || touch /run/ub-riapri
+pgrep -x wolmuti-backup > /dev/null || touch /run/ub-riapri

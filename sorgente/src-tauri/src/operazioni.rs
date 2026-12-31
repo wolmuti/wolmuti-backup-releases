@@ -1,7 +1,7 @@
 //! Esecuzione di backup, ripristini e verifiche: una alla volta sul computer, dalla finestra o dal pianificatore.
 use crate::{avvisi, console, dati, servizi::log, servizio, sistema};
 use chrono::Local;
-use motore::{ANNULLATO, Esito, Osservatore, archivio::*, backup, lingua::tr, modelli::*, piano, ripristino};
+use motore::{ANNULLATO, Esito, Osservatore, archivio::*, backup, lingua::{tr, trv}, modelli::*, piano, ripristino};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -69,7 +69,7 @@ struct Turno {
 impl Turno {
     fn prendi(lavoro: &str, nome: &str, operazione: &str) -> Esito<Turno> {
         let b = fs::File::create(dati::cartella().join("operazione.lock")).map_err(|e| e.to_string())?;
-        b.try_lock().map_err(|_| tr("C'è già un'operazione in corso: attendi che finisca", "Another operation is already running: wait for it to finish"))?;
+        b.try_lock().map_err(|_| tr("operazioni.c_e_gia_un_operazione"))?;
         let _ = fs::remove_file(f_ferma());
         let stato = Arc::new(Mutex::new(Progresso { attivo: true, lavoro: lavoro.into(), nome: nome.into(), operazione: operazione.into(), fase: "analisi".into(), ..Default::default() }));
         let (ferma, vivo) = (Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(true)));
@@ -143,7 +143,7 @@ fn apri(l: &Lavoro) -> Esito<Archivio> {
     if a.cifrato() {
         a.chiave = dati::segreto(&segreto_archivio(&l.id)).and_then(|k| k.try_into().ok());
         if a.chiave.is_none() {
-            return Err(tr("Su questo computer manca la password del backup: apri «Modifica» e scrivila di nuovo", "The backup password is missing on this computer: open “Edit” and type it again"));
+            return Err(tr("operazioni.su_questo_computer_manca_la"));
         }
     }
     Ok(a)
@@ -154,19 +154,19 @@ pub fn salva_lavoro(mut l: Lavoro, password: &str, password_rete: &str) -> Esito
     l.destinazione = sistema::percorso_rete(l.destinazione.trim());
     l.rete_utente = l.rete_utente.trim().into();
     if l.nome.is_empty() || (l.origine == Origine::File && l.sorgenti.is_empty()) || !Path::new(&l.destinazione).is_absolute() {
-        return Err(tr("Indica nome, cosa salvare e una destinazione valida", "Enter a name, what to back up and a valid destination"));
+        return Err(tr("operazioni.indica_nome_cosa_salvare_e"));
     }
     motore::scansione::Esclusioni::nuove(&l.esclusioni)?;
     let c = dati::config()?;
     let dir = cartella_archivio(&l);
     if l.id.is_empty() {
         if c.lavori.iter().any(|x| cartella_archivio(x) == dir) {
-            return Err(tr("Esiste già un backup con questo nome in questa destinazione", "A backup with this name already exists in this destination"));
+            return Err(tr("operazioni.esiste_gia_un_backup_con"));
         }
         l.id = dati::nuovo_id();
         l.creato = Local::now();
     } else {
-        let v = c.lavori.iter().find(|x| x.id == l.id).ok_or_else(|| tr("Backup non trovato", "Backup not found"))?;
+        let v = c.lavori.iter().find(|x| x.id == l.id).ok_or_else(|| tr("operazioni.backup_non_trovato"))?;
         // Nome, destinazione, origine e cifratura identificano l'archivio: non si cambiano dopo.
         (l.nome, l.destinazione, l.origine, l.computer, l.cifrato, l.creato) = (v.nome.clone(), v.destinazione.clone(), v.origine, v.computer, v.cifrato, v.creato);
     }
@@ -180,13 +180,13 @@ pub fn salva_lavoro(mut l: Lavoro, password: &str, password_rete: &str) -> Esito
         let a = if Archivio::esiste(&dir) {
             let mut a = Archivio::apri(&dir)?;
             if a.cifrato() != l.cifrato || a.intestazione.origine != l.origine {
-                return Err(tr("In questa destinazione c'è già un backup con lo stesso nome ma impostazioni diverse: scegli un altro nome", "This destination already has a backup with the same name but different settings: choose another name"));
+                return Err(tr("operazioni.in_questa_destinazione_c_e"));
             }
             a.sblocca(password)?;
             a
         } else {
             if l.cifrato && password.chars().count() < 8 {
-                return Err(tr("La password deve avere almeno 8 caratteri", "The password must be at least 8 characters long"));
+                return Err(tr("operazioni.la_password_deve_avere_almeno"));
             }
             Archivio::crea(&dir, &l.nome, l.origine, l.cifrato.then_some(password))?
         };
@@ -267,7 +267,7 @@ fn chiudi(e: &mut Esecuzione, r: Esito<Vec<String>>) {
 
 /// Esegue un backup e aspetta la fine. `ripetizione`: l'errore è già stato segnalato, non si riscrive.
 pub fn backup(id: &str, tipo: Option<Tipo>, ripetizione: bool) -> Esito<Esecuzione> {
-    let l = dati::config()?.lavori.into_iter().find(|l| l.id == id).ok_or_else(|| tr("Backup non trovato", "Backup not found"))?;
+    let l = dati::config()?.lavori.into_iter().find(|l| l.id == id).ok_or_else(|| tr("operazioni.backup_non_trovato"))?;
     let t = Turno::prendi(&l.id, &l.nome, "backup")?;
     Ok(backup_nel_turno(&l, tipo, ripetizione, t))
 }
@@ -284,7 +284,7 @@ fn backup_nel_turno(l: &Lavoro, tipo: Option<Tipo>, ripetizione: bool, t: Turno)
         let a = apri(l)?;
         let mut avvisi = vec![];
         if !l.prima.trim().is_empty() {
-            sistema::shell(&l.prima).map_err(|x| tr(&format!("Il comando da eseguire prima del backup non è riuscito: {x}"), &format!("The command to run before the backup failed: {x}")))?;
+            sistema::shell(&l.prima).map_err(|x| trv("operazioni.il_comando_da_eseguire_prima", &[&x]))?;
         }
         // Da qui il comando finale va eseguito comunque, anche se la preparazione dei dischi non riesce.
         let r = (|| {
@@ -299,7 +299,7 @@ fn backup_nel_turno(l: &Lavoro, tipo: Option<Tipo>, ripetizione: bool, t: Turno)
         })();
         // Il comando finale gira comunque: di solito riaccende ciò che il primo ha fermato.
         if !l.dopo.trim().is_empty() && let Err(x) = sistema::shell(&l.dopo) {
-            avvisi.push(tr(&format!("Il comando da eseguire dopo il backup non è riuscito: {x}"), &format!("The command to run after the backup failed: {x}")));
+            avvisi.push(trv("operazioni.il_comando_da_eseguire_dopo", &[&x]));
         }
         let r = r?;
         e.tipo = serde_json::to_value(r.punto.tipo).unwrap().as_str().unwrap_or("").into();
@@ -337,7 +337,7 @@ fn in_sottofondo(f: impl FnOnce(Turno) + Send + 'static, lavoro: &str, nome: &st
 
 /// Richiesta arrivata al servizio dal programma aperto.
 pub fn backup_richiesto(r: &servizio::Richiesta) -> Esito<()> {
-    let l = dati::config()?.lavori.into_iter().find(|l| l.id == r.id && servizio::spetta(l)).ok_or_else(|| tr("Backup non trovato", "Backup not found"))?;
+    let l = dati::config()?.lavori.into_iter().find(|l| l.id == r.id && servizio::spetta(l)).ok_or_else(|| tr("operazioni.backup_non_trovato"))?;
     let t = Turno::prendi(&l.id, &l.nome, "backup")?;
     backup_nel_turno(&l, r.tipo, false, t);
     Ok(())
@@ -345,10 +345,10 @@ pub fn backup_richiesto(r: &servizio::Richiesta) -> Esito<()> {
 
 /// Lo esegue il servizio, se può: così continua anche uscendo dal programma o dal computer.
 pub fn avvia_backup(id: &str, tipo: Option<Tipo>) -> Esito<()> {
-    let l = dati::config()?.lavori.into_iter().find(|l| l.id == id).ok_or_else(|| tr("Backup non trovato", "Backup not found"))?;
+    let l = dati::config()?.lavori.into_iter().find(|l| l.id == id).ok_or_else(|| tr("operazioni.backup_non_trovato"))?;
     if servizio::attivo() && servizio::spetta(&l) {
         if progresso().attivo {
-            return Err(tr("C'è già un'operazione in corso: attendi che finisca", "Another operation is already running: wait for it to finish"));
+            return Err(tr("operazioni.c_e_gia_un_operazione"));
         }
         return servizio::richiedi(&servizio::Richiesta { id: l.id, tipo });
     }
@@ -385,7 +385,7 @@ pub fn avvia_immagine_windows(destinazione: String) -> Esito<()> {
     if !sistema::amministratore() {
         return sistema::immagine_windows(&destinazione);
     }
-    let nome = tr("Immagine di Windows", "Windows image");
+    let nome = tr("operazioni.immagine_di_windows");
     let mut e = esecuzione("", &nome, "backup");
     in_sottofondo(move |t| {
         t.fase("copia", 0, 0);
@@ -398,7 +398,8 @@ pub fn avvia_immagine_windows(destinazione: String) -> Esito<()> {
 /// Esegue i backup previsti a quest'ora: quelli del servizio, oppure quelli di cui il servizio non si occupa.
 pub fn pianificati(dal_servizio: bool) {
     let Ok(c) = dati::config() else { return };
-    if c.condizioni < dati::VERSIONE_CONDIZIONI {
+    // Se le condizioni sono cambiate le chiede la finestra: intanto i backup già pianificati non si fermano.
+    if c.condizioni == 0 {
         return;
     }
     let attivo = dal_servizio || servizio::attivo();
